@@ -1936,6 +1936,20 @@
     openContactId: null
   };
 
+  // Fußzeile der Telefonliste ("Online erstellt am … Uhr. Seite 3 von 8."),
+  // die auf derselben Höhe wie die letzte Tabellenzeile liegen kann
+  var FOOTER_PATTERNS = [
+    /Online erstellt am\b.*?Seite\s+\d+(?:\s+von\s+\d+)?\.?/gi,
+    /Online erstellt am\s+\d{1,2}\.\d{1,2}\.\d{2,4}(?:\s+um\s+\d{1,2}:\d{2}\s*Uhr)?\.?/gi,
+    /\bSeite\s+\d+\s+von\s+\d+\.?/gi
+  ];
+
+  function stripFooter(text) {
+    var t = String(text || "");
+    FOOTER_PATTERNS.forEach(function (re) { t = t.replace(re, " "); });
+    return t.replace(/\s+/g, " ").trim();
+  }
+
   function loadContacts() {
     try {
       var raw = localStorage.getItem(STORAGE_KEY);
@@ -1944,6 +1958,16 @@
       state.contacts = [];
     }
     if (!Array.isArray(state.contacts)) state.contacts = [];
+    // Früher importierte Namen mit eingeschleppter Fußzeile bereinigen
+    var repaired = 0;
+    state.contacts.forEach(function (c) {
+      var clean = stripFooter(c.name);
+      if (clean && clean !== c.name) { c.name = clean; repaired++; }
+    });
+    if (repaired) {
+      saveContacts();
+      setTimeout(function () { showToast(repaired + " Kontaktname(n) bereinigt (Fußzeile aus dem PDF entfernt)."); }, 600);
+    }
   }
 
   function saveContacts() {
@@ -3302,7 +3326,9 @@
       var line = raw.replace(/\s+/g, " ").trim();
       if (!line) return;
       if (/^TELEFON\b/i.test(line)) return; // list header/title line
-      if (/^Online erstellt am/i.test(line)) return; // footer line
+      // Fußzeile kann mit der letzten Tabellenzeile in einer Zeile landen
+      line = stripFooter(line);
+      if (!line) return; // reine Fußzeile
       if (/^Name\s+Mobil/i.test(line)) return; // column header line
 
       // E-Mail-Adressen werden beim Import vollständig ignoriert
