@@ -2091,8 +2091,9 @@
   // Ohne Treffer (oder ohne eingerichteten Dienstplan) nur der Name selbst.
   function deptFilterGroup(name) {
     if (!name) return null;
+    var needle = name.toLowerCase();
     var dept = (dp.departments || []).filter(function (d) {
-      return d.name === name || (d.aliases || []).indexOf(name) !== -1;
+      return d.name.toLowerCase() === needle || (d.aliases || []).some(function (a) { return a.toLowerCase() === needle; });
     })[0];
     return dept ? [dept.name].concat(dept.aliases || []) : [name];
   }
@@ -4240,8 +4241,18 @@
 
   // ---------- URL-Parameter (?s=, ?ds=) ----------
   // Erlaubt externes Verlinken auf eine Suche bzw. einen Dienststellen-Filter, z. B.
-  // "?s=Test-Thomas" oder "?ds=MINA" (auch kombinierbar). Bindestriche werden wie
-  // Leerzeichen behandelt.
+  // "?s=Max%20Mustermann" oder "?ds=MINA" (auch kombinierbar). Leerzeichen gehören
+  // regulär URL-kodiert übergeben (%20 oder +). Ein Bindestrich wird NICHT blind durch
+  // ein Leerzeichen ersetzt – das würde z. B. "Dipl.-Ing." zerstören. Er zählt nur als
+  // zusätzliches Trennzeichen, falls der direkte Teilstring-Treffer scheitert (wie
+  // Komma und Punkt es über nameKey() bei Namen schon tun).
+
+  // Groß-/Kleinschreibung, Leerzeichen, Komma, Punkt und Bindestrich vereinheitlichen –
+  // für einen toleranten Vergleich, ohne echte Bindestriche irgendwo zu verändern.
+  function foldSeparators(s) {
+    return String(s || "").toLowerCase().replace(/[\s,.\-]+/g, " ").trim();
+  }
+
   function applyUrlParams() {
     var params;
     try { params = new URLSearchParams(window.location.search); } catch (e) { return; }
@@ -4253,10 +4264,13 @@
     state.deptFilter = "";
 
     // ?s=: Namenssuche. Liefert die einfache Teilstring-Suche keinen Treffer (z. B. weil
-    // Vor-/Nachname vertauscht sind), wird zusätzlich per nameKey() reihenfolge-/titel-/
-    // schreibweisetolerant verglichen – wie beim Dienstplan-Abgleich.
+    // Vor-/Nachname vertauscht sind, oder ein Bindestrich statt eines Leerzeichens
+    // verwendet wurde), wird zusätzlich per nameKey() reihenfolge-/titel-/bindestrich-/
+    // schreibweisetolerant verglichen – wie beim Dienstplan-Abgleich. Bei einem Treffer
+    // wird der echte Kontaktname eingesetzt; ein tatsächlicher Bindestrich (z. B. in
+    // einem Titel) bleibt so in jedem Fall unangetastet.
     if (sRaw) {
-      var query = sRaw.replace(/-/g, " ").replace(/\s+/g, " ").trim();
+      var query = sRaw.replace(/\s+/g, " ").trim();
       if (query) {
         var term = query.toLowerCase();
         var hasDirectMatch = state.contacts.some(function (c) { return c.name.toLowerCase().indexOf(term) !== -1; });
@@ -4271,17 +4285,14 @@
 
     // ?ds=: exakter Dienststellen-Filter, wie beim Antippen eines Filter-Chips. Erst
     // genau, dann Groß-/Kleinschreibung-tolerant gegen die bekannten Dienststellen
-    // geprüft. Passt keine, wird der Begriff ersatzweise als Suche verwendet (sofern
-    // kein eigener ?s= übergeben wurde), statt ergebnislos zu bleiben.
-    // ?ds=: exakter Dienststellen-Filter, wie beim Antippen eines Filter-Chips. Erst
-    // genau, dann Groß-/Kleinschreibung-tolerant gegen die bekannten Dienststellen
     // geprüft. Passt keine Kontakt-Dienststelle direkt (z. B. weil nur "MINA" aus dem
     // Dienstplan genannt wird, Kontakte aber unter "MINA RKZ"/"MINA West" einsortiert
-    // sind), wird zusätzlich über die per ID verknüpften Dienstplan-Dienststellen
-    // aufgelöst. Passt gar nichts, wird der Begriff ersatzweise als Suche verwendet
-    // (sofern kein eigener ?s= übergeben wurde), statt ergebnislos zu bleiben.
+    // sind), wird über die per ID verknüpften Dienstplan-Dienststellen aufgelöst, zuletzt
+    // bindestrich-/schreibweisetolerant verglichen (foldSeparators). Passt gar nichts,
+    // wird der Begriff ersatzweise als Suche verwendet (sofern kein eigener ?s=
+    // übergeben wurde), statt ergebnislos zu bleiben.
     if (dsRaw) {
-      var deptQuery = dsRaw.replace(/-/g, " ").replace(/\s+/g, " ").trim();
+      var deptQuery = dsRaw.replace(/\s+/g, " ").trim();
       if (deptQuery) {
         var deptNames = {};
         state.contacts.forEach(function (c) { deptNamesOf(c).forEach(function (n) { deptNames[n] = true; }); });
@@ -4293,6 +4304,10 @@
           // verbundenen Namen wird im Telefonbuch tatsächlich verwendet?
           var group = deptFilterGroup(deptQuery);
           if (group) found = known.find(function (n) { return group.indexOf(n) !== -1; });
+        }
+        if (!found) {
+          var deptFold = foldSeparators(deptQuery);
+          found = known.find(function (n) { return foldSeparators(n) === deptFold; });
         }
         if (found) state.deptFilter = found;
         else if (!sRaw) searchInputEl.value = deptQuery;
