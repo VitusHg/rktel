@@ -4221,35 +4221,61 @@
     obOpen();
   }
 
-  // ---------- URL-Suchparameter (?s=) ----------
-  // Erlaubt externes Verlinken auf eine Suche, z. B. "?s=Test-Thomas" oder "?s=Test%20Thomas".
-  // Bindestriche werden wie Leerzeichen behandelt. Liefert die einfache Teilstring-Suche
-  // keinen Treffer (z. B. weil Vor-/Nachname vertauscht sind), wird zusätzlich per nameKey()
-  // reihenfolge-/titel-/schreibweisetolerant verglichen – wie beim Dienstplan-Abgleich.
-  function applySearchFromUrl() {
-    var raw;
-    try { raw = new URLSearchParams(window.location.search).get("s"); } catch (e) { raw = null; }
-    if (!raw) return;
+  // ---------- URL-Parameter (?s=, ?ds=) ----------
+  // Erlaubt externes Verlinken auf eine Suche bzw. einen Dienststellen-Filter, z. B.
+  // "?s=Test-Thomas" oder "?ds=MINA" (auch kombinierbar). Bindestriche werden wie
+  // Leerzeichen behandelt.
+  function applyUrlParams() {
+    var params;
+    try { params = new URLSearchParams(window.location.search); } catch (e) { return; }
+    var sRaw = params.get("s");
+    var dsRaw = params.get("ds");
+    if (!sRaw && !dsRaw) return;
 
-    var query = raw.replace(/-/g, " ").replace(/\s+/g, " ").trim();
-    if (!query) return;
+    setActiveTab("kontakte");
+    state.deptFilter = "";
 
-    var term = query.toLowerCase();
-    var hasDirectMatch = state.contacts.some(function (c) { return c.name.toLowerCase().indexOf(term) !== -1; });
-    if (!hasDirectMatch) {
-      var key = nameKey(query);
-      var match = key && state.contacts.find(function (c) { return nameKey(plainName(c.name)) === key; });
-      if (match) query = match.name;
+    // ?s=: Namenssuche. Liefert die einfache Teilstring-Suche keinen Treffer (z. B. weil
+    // Vor-/Nachname vertauscht sind), wird zusätzlich per nameKey() reihenfolge-/titel-/
+    // schreibweisetolerant verglichen – wie beim Dienstplan-Abgleich.
+    if (sRaw) {
+      var query = sRaw.replace(/-/g, " ").replace(/\s+/g, " ").trim();
+      if (query) {
+        var term = query.toLowerCase();
+        var hasDirectMatch = state.contacts.some(function (c) { return c.name.toLowerCase().indexOf(term) !== -1; });
+        if (!hasDirectMatch) {
+          var key = nameKey(query);
+          var match = key && state.contacts.find(function (c) { return nameKey(plainName(c.name)) === key; });
+          if (match) query = match.name;
+        }
+        searchInputEl.value = query;
+      }
     }
 
-    state.deptFilter = "";
-    setActiveTab("kontakte");
-    searchInputEl.value = query;
-    onSearchChanged();
+    // ?ds=: exakter Dienststellen-Filter, wie beim Antippen eines Filter-Chips. Erst
+    // genau, dann Groß-/Kleinschreibung-tolerant gegen die bekannten Dienststellen
+    // geprüft. Passt keine, wird der Begriff ersatzweise als Suche verwendet (sofern
+    // kein eigener ?s= übergeben wurde), statt ergebnislos zu bleiben.
+    if (dsRaw) {
+      var deptQuery = dsRaw.replace(/-/g, " ").replace(/\s+/g, " ").trim();
+      if (deptQuery) {
+        var deptNames = {};
+        state.contacts.forEach(function (c) { deptNamesOf(c).forEach(function (n) { deptNames[n] = true; }); });
+        var known = Object.keys(deptNames);
+        var found = known.find(function (n) { return n === deptQuery; }) ||
+          known.find(function (n) { return n.toLowerCase() === deptQuery.toLowerCase(); });
+        if (found) state.deptFilter = found;
+        else if (!sRaw) searchInputEl.value = deptQuery;
+      }
+    }
 
-    // Parameter aus der URL entfernen, damit er bei weiterer Nutzung nicht hängen bleibt
+    onSearchChanged();
+    window.scrollTo(0, 0);
+
+    // Parameter aus der URL entfernen, damit sie bei weiterer Nutzung nicht hängen bleiben
     var url = new URL(window.location.href);
     url.searchParams.delete("s");
+    url.searchParams.delete("ds");
     window.history.replaceState(null, "", url.pathname + url.search + url.hash);
   }
 
@@ -4277,7 +4303,7 @@
   renderSettingsRoot();
   dpAutoRefresh();
   obMaybeStart();
-  applySearchFromUrl();
+  applyUrlParams();
 
   if (window.pdfjsLib) initPdfWorker();
 

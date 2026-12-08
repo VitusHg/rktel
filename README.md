@@ -176,16 +176,20 @@ Statische Dateien ohne Build-Schritt, geeignet für GitHub Pages:
 
 ### Von außen zur Suche verlinken
 
-Ein Link mit Parameter `s` öffnet RKTel direkt im Tab „Kontakte“ und füllt die Suche:
+Ein Link mit Parameter `s` öffnet RKTel direkt im Tab „Kontakte“ und füllt die Suche, ein Link mit Parameter `ds` setzt stattdessen den Dienststellen-Filter (dieselben Filter-Chips wie unter der Suche). Beide lassen sich auch kombinieren.
 
 ```
 https://vitushg.github.io/rktel/?s=Test-Thomas
+https://vitushg.github.io/rktel/?ds=MINA
+https://vitushg.github.io/rktel/?s=Test-Thomas&ds=MINA
 ```
 
-- **Leerzeichen im Namen:** entweder als Bindestrich (`Test-Thomas`) oder regulär URL-kodiert (`Test%20Thomas` bzw. `Test+Thomas`) – beides wird erkannt. Ein Bindestrich wird dabei immer als Leerzeichen gelesen, nie als Teil des Namens.
-- **Titel und Reihenfolge:** Findet sich der Suchbegriff nicht direkt als Teilstring (z. B. weil Vor- und Nachname vertauscht sind), wird zusätzlich reihenfolge-, titel- und schreibweisetolerant verglichen – genau wie beim Dienstplan-Kollegenabgleich. `?s=Thomas-Test` findet also auch einen Kontakt, der als „Test Thomas, Prof. Ing. Mag.“ gespeichert ist.
-- Ergibt die Suche keinen Treffer, wird trotzdem zur Kontakte-Suche gesprungen und der eingegebene Begriff angezeigt („Keine Treffer“) – kein Fehler, kein Absturz.
-- Der Parameter wird danach per `history.replaceState` aus der Adresszeile entfernt und bleibt nicht in der Browser-Historie hängen.
+- **Leerzeichen:** entweder als Bindestrich (`Test-Thomas`) oder regulär URL-kodiert (`Test%20Thomas` bzw. `Test+Thomas`) – beides wird erkannt. Ein Bindestrich wird dabei immer als Leerzeichen gelesen, nie als Teil des Namens.
+- **`s` – Titel und Reihenfolge:** Findet sich der Suchbegriff nicht direkt als Teilstring (z. B. weil Vor- und Nachname vertauscht sind), wird zusätzlich reihenfolge-, titel- und schreibweisetolerant verglichen – genau wie beim Dienstplan-Kollegenabgleich. `?s=Thomas-Test` findet also auch einen Kontakt, der als „Test Thomas, Prof. Ing. Mag.“ gespeichert ist.
+- **`ds` – Dienststelle:** muss (abgesehen von Groß-/Kleinschreibung) exakt einer vorhandenen Dienststelle entsprechen, z. B. „MINA“. Die Filter-Chips existieren ohnehin nur, sobald Kontakte aus mindestens zwei Dienststellen stammen; bei nur einer Dienststelle im Telefonbuch läuft `ds` daher ins Leere – es gäbe ja nichts herauszufiltern.
+- Kennt RKTel die per `ds` übergebene Dienststelle nicht, wird der Wert ersatzweise als normale Suche verwendet (außer es wurde zusätzlich ein eigener `s`-Parameter übergeben).
+- Ergibt die Suche/der Filter keinen Treffer, wird trotzdem zu „Kontakte“ gesprungen und der Zustand entsprechend angezeigt („Keine Treffer“) – kein Fehler, kein Absturz.
+- Die Parameter werden danach per `history.replaceState` aus der Adresszeile entfernt und bleiben nicht in der Browser-Historie hängen.
 
 ## Kontakt
 
