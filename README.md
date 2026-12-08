@@ -174,6 +174,19 @@ Statische Dateien ohne Build-Schritt, geeignet für GitHub Pages:
 - `sw.js`, `manifest.json` – Offline-Fähigkeit und Installation
 - `worker/` – Cloudflare Worker (`src/index.js`, `wrangler.toml`)
 
+### Von außen zur Suche verlinken
+
+Ein Link mit Parameter `s` öffnet RKTel direkt im Tab „Kontakte“ und füllt die Suche:
+
+```
+https://vitushg.github.io/rktel/?s=Test-Thomas
+```
+
+- **Leerzeichen im Namen:** entweder als Bindestrich (`Test-Thomas`) oder regulär URL-kodiert (`Test%20Thomas` bzw. `Test+Thomas`) – beides wird erkannt. Ein Bindestrich wird dabei immer als Leerzeichen gelesen, nie als Teil des Namens.
+- **Titel und Reihenfolge:** Findet sich der Suchbegriff nicht direkt als Teilstring (z. B. weil Vor- und Nachname vertauscht sind), wird zusätzlich reihenfolge-, titel- und schreibweisetolerant verglichen – genau wie beim Dienstplan-Kollegenabgleich. `?s=Thomas-Test` findet also auch einen Kontakt, der als „Test Thomas, Prof. Ing. Mag.“ gespeichert ist.
+- Ergibt die Suche keinen Treffer, wird trotzdem zur Kontakte-Suche gesprungen und der eingegebene Begriff angezeigt („Keine Treffer“) – kein Fehler, kein Absturz.
+- Der Parameter wird danach per `history.replaceState` aus der Adresszeile entfernt und bleibt nicht in der Browser-Historie hängen.
+
 ## Kontakt
 
 Fragen oder Feedback: vitus[at]duck.com

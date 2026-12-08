@@ -4221,6 +4221,38 @@
     obOpen();
   }
 
+  // ---------- URL-Suchparameter (?s=) ----------
+  // Erlaubt externes Verlinken auf eine Suche, z. B. "?s=Test-Thomas" oder "?s=Test%20Thomas".
+  // Bindestriche werden wie Leerzeichen behandelt. Liefert die einfache Teilstring-Suche
+  // keinen Treffer (z. B. weil Vor-/Nachname vertauscht sind), wird zusätzlich per nameKey()
+  // reihenfolge-/titel-/schreibweisetolerant verglichen – wie beim Dienstplan-Abgleich.
+  function applySearchFromUrl() {
+    var raw;
+    try { raw = new URLSearchParams(window.location.search).get("s"); } catch (e) { raw = null; }
+    if (!raw) return;
+
+    var query = raw.replace(/-/g, " ").replace(/\s+/g, " ").trim();
+    if (!query) return;
+
+    var term = query.toLowerCase();
+    var hasDirectMatch = state.contacts.some(function (c) { return c.name.toLowerCase().indexOf(term) !== -1; });
+    if (!hasDirectMatch) {
+      var key = nameKey(query);
+      var match = key && state.contacts.find(function (c) { return nameKey(plainName(c.name)) === key; });
+      if (match) query = match.name;
+    }
+
+    state.deptFilter = "";
+    setActiveTab("kontakte");
+    searchInputEl.value = query;
+    onSearchChanged();
+
+    // Parameter aus der URL entfernen, damit er bei weiterer Nutzung nicht hängen bleibt
+    var url = new URL(window.location.href);
+    url.searchParams.delete("s");
+    window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+  }
+
   // ---------- Init ----------
 
   dpLoadState();
@@ -4245,6 +4277,7 @@
   renderSettingsRoot();
   dpAutoRefresh();
   obMaybeStart();
+  applySearchFromUrl();
 
   if (window.pdfjsLib) initPdfWorker();
 
