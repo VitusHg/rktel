@@ -293,23 +293,49 @@
   }
 
   /**
-   * Importierte Dienststellen-Liste prüfen:
+   * Importierte Dienststellen-Liste prüfen. Zwei Formate werden akzeptiert:
    * { "abteilungen": [ { "name": "...", "deptId": "276", "aliases": ["..."] }, ... ] }
-   * Ungültige Einträge werden übersprungen. Wirft bei unbrauchbarer Datei.
+   * { "dienststellen": [ { "name": "...", "deptId": "57" }, ... ] }
+   * Im zweiten Format steht jede Ortsbezeichnung als eigener Eintrag; mehrere
+   * Einträge mit gleicher deptId (z. B. "MINA" / "MINA RKZ" / "MINA West") sind
+   * eine einzige Dienststelle mit mehreren Namen – der kürzeste wird zur
+   * Dienststelle, die übrigen werden automatisch zu Aliasen. Unbekannte Felder
+   * (z. B. "address", "mapZoom") werden ignoriert. Ungültige Einträge werden
+   * übersprungen. Wirft bei unbrauchbarer Datei.
    */
   function parseDepartments(jsonText) {
     var data;
     try { data = JSON.parse(jsonText); } catch (e) {
       throw new Error("Die Datei ist kein gültiges JSON.");
     }
-    var list = data && Array.isArray(data.abteilungen) ? data.abteilungen : null;
-    if (!list) throw new Error("Im JSON fehlt die Liste \"abteilungen\".");
+    var list = data && Array.isArray(data.abteilungen) ? data.abteilungen
+      : (data && Array.isArray(data.dienststellen) ? data.dienststellen : null);
+    if (!list) throw new Error("Im JSON fehlt die Liste \"abteilungen\" oder \"dienststellen\".");
     if (list.length > MAX_DEPARTMENTS) throw new Error("Die Liste ist zu groß.");
-    var result = [];
+
+    // Nach deptId gruppieren, bevor zusammengeführt wird: so geht bei mehreren
+    // gleich benannten Einträgen pro deptId kein Name als Alias verloren.
+    var byId = {};
+    var order = [];
     list.forEach(function (a) {
       if (!a || typeof a !== "object") return;
+      var name = typeof a.name === "string" ? a.name.trim() : "";
+      var id = a.deptId == null ? "" : String(a.deptId).trim();
+      if (!name || !id) return;
+      if (!byId[id]) { byId[id] = { names: [], aliases: [] }; order.push(id); }
+      if (byId[id].names.indexOf(name) === -1) byId[id].names.push(name);
+      if (Array.isArray(a.aliases)) byId[id].aliases = byId[id].aliases.concat(a.aliases);
+    });
+
+    var result = [];
+    order.forEach(function (id) {
+      var group = byId[id];
+      // Stabile Sortierung nach Länge: kürzester (meist "sauberster") Name zuerst.
+      var byLength = group.names.slice().sort(function (x, y) { return x.length - y.length; });
+      var canonical = byLength[0];
+      var aliases = byLength.slice(1).concat(group.aliases);
       try {
-        result = mergeDepartments(result, [makeDepartment(a.name, a.deptId, a.aliases)]);
+        result = mergeDepartments(result, [makeDepartment(canonical, id, aliases)]);
       } catch (e) { /* ungültigen Eintrag überspringen */ }
     });
     if (!result.length) throw new Error("Keine gültigen Einträge (name + deptId) gefunden.");
@@ -318,7 +344,8 @@
 
   /**
    * Dienststellen zusammenführen: gleiche deptId wird aktualisiert (Name aus
-   * "incoming", Aliase vereint), neue werden angehängt.
+   * "incoming", Aliase vereint), neue werden angehängt. Ändert sich dabei der
+   * Name, bleibt der bisherige als Alias erhalten statt verloren zu gehen.
    */
   function mergeDepartments(existing, incoming) {
     var result = (existing || []).map(function (d) {
@@ -327,8 +354,9 @@
     (incoming || []).forEach(function (d) {
       var found = result.filter(function (e) { return e.deptId === d.deptId; })[0];
       if (found) {
+        var extra = found.name && found.name !== d.name ? [found.name] : [];
         found.name = d.name;
-        found.aliases = parseAliases(found.aliases.concat(d.aliases || []));
+        found.aliases = parseAliases(found.aliases.concat(extra, d.aliases || []));
       } else {
         result.push({ name: d.name, deptId: d.deptId, aliases: parseAliases(d.aliases) });
       }

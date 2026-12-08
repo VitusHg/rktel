@@ -134,6 +134,17 @@ Mehrere Dienststellen lassen sich auch als JSON importieren (wird mit vorhandene
 }
 ```
 
+Alternativ wird auch eine Liste unter dem Schlüssel `"dienststellen"` akzeptiert, bei der jede Ortsbezeichnung ein eigener Eintrag ist (z. B. ein Export aus einem anderen System). Mehrere Einträge mit gleicher `deptId` gehören dann zur selben Dienststelle – der kürzeste Name wird übernommen, die übrigen werden automatisch zu Aliasen. Weitere Felder wie `"address"` werden ignoriert:
+
+```json
+{
+  "dienststellen": [
+    { "name": "MINA", "deptId": "57", "address": "Münzgrabenstraße 151, 8010 Graz" },
+    { "name": "MINA West", "deptId": "57", "address": "Straßganger Straße 384, 8054 Graz" }
+  ]
+}
+```
+
 Der Link öffnet den Tag des Dienstbeginns; im Online Dienstplan musst du angemeldet sein. Auf **iPhone/iPad** öffnet er standardmäßig Safari statt des eingebetteten App-Fensters, damit die Anmeldung erhalten bleibt (inoffizielles iOS-Schema `x-safari-https://`, ab iOS 17; abschaltbar unter *Einstellungen → Dienstplan*).
 
 ### Grenzen des kostenlosen Cloudflare-Tarifs
