@@ -2084,6 +2084,19 @@
     return names;
   }
 
+  // Alle Namen/Ortsbezeichnungen, die laut Dienstplan-Dienststellen dieselbe
+  // deptId tragen wie `name` (z. B. "MINA", "MINA RKZ", "MINA West" -> ID 57).
+  // Im Telefonbuch können Kontakte unter unterschiedlichen dieser Bezeichnungen
+  // einsortiert sein, obwohl es organisatorisch dieselbe Dienststelle ist.
+  // Ohne Treffer (oder ohne eingerichteten Dienstplan) nur der Name selbst.
+  function deptFilterGroup(name) {
+    if (!name) return null;
+    var dept = (dp.departments || []).filter(function (d) {
+      return d.name === name || (d.aliases || []).indexOf(name) !== -1;
+    })[0];
+    return dept ? [dept.name].concat(dept.aliases || []) : [name];
+  }
+
   // Filter-Chips, sobald Kontakte aus mindestens zwei Dienststellen stammen
   function renderDeptChips() {
     var counts = {};
@@ -2108,8 +2121,12 @@
     renderDupBanner();
 
     var term = state.search.trim().toLowerCase();
+    var deptGroup = state.deptFilter ? deptFilterGroup(state.deptFilter) : null;
     var filtered = state.contacts.filter(function (c) {
-      if (state.deptFilter && deptNamesOf(c).indexOf(state.deptFilter) === -1) return false;
+      if (deptGroup) {
+        var names = deptNamesOf(c);
+        if (!deptGroup.some(function (n) { return names.indexOf(n) !== -1; })) return false;
+      }
       if (!term) return true;
       if (c.name.toLowerCase().indexOf(term) !== -1) return true;
       if ((c.dienststelle || "").toLowerCase().indexOf(term) !== -1) return true;
@@ -4256,6 +4273,13 @@
     // genau, dann Groß-/Kleinschreibung-tolerant gegen die bekannten Dienststellen
     // geprüft. Passt keine, wird der Begriff ersatzweise als Suche verwendet (sofern
     // kein eigener ?s= übergeben wurde), statt ergebnislos zu bleiben.
+    // ?ds=: exakter Dienststellen-Filter, wie beim Antippen eines Filter-Chips. Erst
+    // genau, dann Groß-/Kleinschreibung-tolerant gegen die bekannten Dienststellen
+    // geprüft. Passt keine Kontakt-Dienststelle direkt (z. B. weil nur "MINA" aus dem
+    // Dienstplan genannt wird, Kontakte aber unter "MINA RKZ"/"MINA West" einsortiert
+    // sind), wird zusätzlich über die per ID verknüpften Dienstplan-Dienststellen
+    // aufgelöst. Passt gar nichts, wird der Begriff ersatzweise als Suche verwendet
+    // (sofern kein eigener ?s= übergeben wurde), statt ergebnislos zu bleiben.
     if (dsRaw) {
       var deptQuery = dsRaw.replace(/-/g, " ").replace(/\s+/g, " ").trim();
       if (deptQuery) {
@@ -4264,6 +4288,12 @@
         var known = Object.keys(deptNames);
         var found = known.find(function (n) { return n === deptQuery; }) ||
           known.find(function (n) { return n.toLowerCase() === deptQuery.toLowerCase(); });
+        if (!found) {
+          // Über ID-verknüpfte Dienstplan-Dienststellen auflösen: welcher der
+          // verbundenen Namen wird im Telefonbuch tatsächlich verwendet?
+          var group = deptFilterGroup(deptQuery);
+          if (group) found = known.find(function (n) { return group.indexOf(n) !== -1; });
+        }
         if (found) state.deptFilter = found;
         else if (!sRaw) searchInputEl.value = deptQuery;
       }
