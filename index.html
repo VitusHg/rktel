@@ -2122,10 +2122,16 @@
     renderDupBanner();
 
     var term = state.search.trim().toLowerCase();
-    var deptGroup = state.deptFilter ? deptFilterGroup(state.deptFilter) : null;
+    // Groß-/Kleinschreibung-tolerant vergleichen: Kontakte tragen ihre Dienststelle
+    // oft genau wie im PDF-Kopf (meist GROSSBUCHSTABEN), während die separat
+    // importierten Dienstplan-Dienststellen (dp.departments) eigene Schreibweise
+    // haben können. Ohne Toleranz hier verfehlt deptFilterGroup() still und leise
+    // jeden Kontakt, sobald sich die Schreibweise unterscheidet - auch ganz ohne
+    // Alias-Verknüpfung.
+    var deptGroup = state.deptFilter ? deptFilterGroup(state.deptFilter).map(function (n) { return n.toLowerCase(); }) : null;
     var filtered = state.contacts.filter(function (c) {
       if (deptGroup) {
-        var names = deptNamesOf(c);
+        var names = deptNamesOf(c).map(function (n) { return n.toLowerCase(); });
         if (!deptGroup.some(function (n) { return names.indexOf(n) !== -1; })) return false;
       }
       if (!term) return true;
@@ -4303,7 +4309,8 @@
           // Über ID-verknüpfte Dienstplan-Dienststellen auflösen: welcher der
           // verbundenen Namen wird im Telefonbuch tatsächlich verwendet?
           var group = deptFilterGroup(deptQuery);
-          if (group) found = known.find(function (n) { return group.indexOf(n) !== -1; });
+          var groupLower = group && group.map(function (n) { return n.toLowerCase(); });
+          if (groupLower) found = known.find(function (n) { return groupLower.indexOf(n.toLowerCase()) !== -1; });
         }
         if (!found) {
           var deptFold = foldSeparators(deptQuery);
