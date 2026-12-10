@@ -11,8 +11,9 @@ RKTel läuft als Web-App (PWA) im Browser und lässt sich auf iPhone und Android
 1. [App installieren](#1-app-installieren)
 2. [Telefonbuch befüllen](#2-telefonbuch-befüllen) – Telefonliste aus dem Online Dienstplan importieren
 3. [Im Alltag](#3-im-alltag) – suchen, anrufen, Favoriten
-4. [Optional: Dienstplan verbinden](#4-optional-dienstplan-verbinden) – nächste Dienste samt Kollegen
-5. [Daten & Sicherheit](#5-daten--sicherheit)
+4. [Einsatzmittel](#4-einsatzmittel) – Fahrzeuge/Funkrufnamen mit mehreren Nummern und ISSI
+5. [Optional: Dienstplan verbinden](#5-optional-dienstplan-verbinden) – nächste Dienste samt Kollegen
+6. [Daten & Sicherheit](#6-daten--sicherheit)
 
 ---
 
@@ -57,9 +58,42 @@ Kommt die Meldung „Keine Kontakte erkannt“, stammt das PDF nicht aus diesem 
 - **Doppelte Kontakte:** Einträge mit gleicher Nummer (egal ob `0660…`, `+43 660…` oder `0043 660…`) oder gleichem Namen in anderer Reihenfolge werden erkannt. Ein Hinweis in den Kontakten bzw. *Einstellungen → Daten & Datenschutz → Doppelte Kontakte prüfen* führt zur Übersicht: Namen wählen, „Zusammenführen“ – Nummern, Dienststellen, Notizen und Favorit werden vereint. „Keine doppelten Einträge“ blendet eine Gruppe dauerhaft aus.
 - **Design:** unter *Einstellungen → Darstellung* zwischen **Klassisch** (Standard, dunkel mit roten Akzenten) und dem **iPhone-Design** wählen – wie System, hell oder dunkel. Bedienung und Funktionen sind überall gleich.
 - **Kontakte** lassen sich auch von Hand anlegen, bearbeiten und löschen; *Einstellungen → Daten & Datenschutz* exportiert alles als JSON-Sicherung.
-- *Nebenbei:* Wer Einsatzmittel häufig über eine gemeinsame Vorwahl anruft, kann unter *Einstellungen → Kurzwahl* eine Basisnummer hinterlegen. Dann erscheint neben den Favoriten eine Kachel, in die nur noch der Funkrufname getippt wird (Basisnummer + Funkrufname). Darunter lässt sich ein Beispiel-Funkrufname eintragen, der im leeren Wahlfeld als grauer Hinweis erscheint. Die eingetippte Nummer wird nicht gespeichert – nach dem Anruf oder beim Verlassen der App ist das Feld wieder leer.
+- Fahrzeuge und andere Einsatzmittel verwaltest du getrennt von den Personen-Kontakten im eigenen Tab – siehe [Einsatzmittel](#4-einsatzmittel).
 
-## 4. Optional: Dienstplan verbinden
+## 4. Einsatzmittel
+
+Fahrzeuge und andere Einsatzmittel (z. B. ein Kommandofahrzeug, eine Fixstation) verwaltest du getrennt von den Personen-Kontakten im Tab „Einsatzmittel“: eigene Liste, eigene Suche, Hinzufügen über „+“.
+
+Pro Einsatzmittel lassen sich eintragen:
+
+- **Name** (Funkrufname/Bezeichnung, z. B. „RTW Hartberg 1“) und optional eine **Dienststelle** zur Zuordnung.
+- **Mehrere benannte Telefonnummern** (z. B. „Diensthandy“, „Fixstation“) – mit Anruf- und WhatsApp-Button wie bei Kontakten.
+- **Kurzwahl:** einmalig unter *Einstellungen → Kurzwahl* eine Basisnummer hinterlegen; beim Einsatzmittel dann nur noch den Funkrufnamen eintragen. Die App kombiniert beides live zu einer anrufbaren Nummer (Basisnummer + Funkrufname) und zeigt das Ergebnis schon beim Eintippen an.
+- **ISSI (Funk):** Rufnummern im BOS-Digitalfunk (TETRA), ebenfalls benannt (z. B. „Mobilfunkgerät“, „Handfunkgerät“). ISSI ist ein eigenes Funknetz, kein Telefonnetz – ein Anruf darüber läuft über das Funkgerät, nicht über dieses Telefon. In der App sind ISSI-Nummern daher reine Anzeige-/Merkwerte zum Antippen-und-Kopieren, kein Anruf-Link.
+
+### ISSI importieren
+
+ISSI-Zuordnungen sind meist nicht öffentliche, organisationsinterne Daten – sie gehören nicht ins öffentliche Git-Repository. Unter *Einstellungen → Einsatzmittel → JSON-Liste importieren* lässt sich daher eine selbst erstellte JSON-Datei einspielen, die ausschließlich lokal auf dem Gerät gespeichert wird:
+
+```json
+{
+  "einsatzmittel": [
+    {
+      "name": "RTW Hartberg 1",
+      "dienststelle": "Hartberg",
+      "phones": [{ "label": "Diensthandy", "number": "+43664XXXXXXX" }],
+      "issi": [
+        { "label": "Mobilfunkgerät", "number": "0660180X" },
+        { "label": "Handfunkgerät", "number": "0660280X" }
+      ]
+    }
+  ]
+}
+```
+
+Nur `"name"` ist Pflicht – `phones`/`issi` können auch leer sein oder ganz fehlen. Beim (erneuten) Import wird nach Name zusammengeführt: Vorhandenes mit gleichem Namen wird aktualisiert (Nummern nach Bezeichnung + Nummer zusammengeführt statt dupliziert), neue Namen werden angelegt. Mehrfacher Import derselben Datei legt also nichts doppelt an.
+
+## 5. Optional: Dienstplan verbinden
 
 Wer nur das Telefonbuch nutzt, kann hier aufhören. Ohne verbundenen Kalender ist der Dienstplan in der App komplett ausgeblendet.
 
@@ -154,20 +188,20 @@ Der Link öffnet den Tag des Dienstbeginns; im Online Dienstplan musst du angeme
 - Sollte der Dienstplan-Server Cloudflare-Adressen blockieren, meldet die App „Dienstplan-Server meldet einen Fehler“ – das ließe sich kostenlos nicht umgehen.
 - `workers.dev`-Adressen sind öffentlich erreichbar; geschützt ist der Kalender allein durch den Schlüssel (daher mindestens 32 zufällige Zeichen).
 
-## 5. Daten & Sicherheit
+## 6. Daten & Sicherheit
 
 **Kurz gesagt:** RKTel kann grundsätzlich ohne Bedenken genutzt werden – es zeigt dir nur Daten, die du im Online Dienstplan ohnehin sehen darfst, und behält sie auf deinem Gerät. Weil es sich aber um Kontaktdaten und Dienstzeiten deiner Kolleginnen und Kollegen handelt, geh damit genauso sorgsam um wie mit der Original-Telefonliste.
 
 Was RKTel dafür tut:
 
-- Kontakte, Einstellungen und Dienstplandaten liegen **nur lokal** auf dem Gerät (Browser-Speicher). Es gibt keine Analyse- oder Tracking-Skripte und keinen Server, der deine Kontakte sieht.
+- Kontakte, Einsatzmittel (inkl. ISSI), Einstellungen und Dienstplandaten liegen **nur lokal** auf dem Gerät (Browser-Speicher). Es gibt keine Analyse- oder Tracking-Skripte und keinen Server, der diese Daten sieht.
 - Einzige Verbindung nach außen ist – falls eingerichtet – der Abruf deines Dienstplans über **deinen eigenen** Worker. Zwischengespeichert werden nur die kommenden Termine (max. 1 Jahr), nie der vollständige Kalender.
 - Der Offline-Speicher der App enthält nur App-Dateien, nie Kalenderdaten.
 
 Was du tun solltest:
 
 - Handy mit Code/Biometrie sperren.
-- Telefonlisten-PDFs, JSON-Exporte, den privaten Kalenderlink und den Zugangsschlüssel nicht weitergeben.
+- Telefonlisten-PDFs, JSON-Exporte (inkl. einer ISSI-Importdatei), den privaten Kalenderlink und den Zugangsschlüssel nicht weitergeben.
 - Interne Vorgaben zum Umgang mit Mitarbeiterdaten gelten auch hier.
 - Bei Gerätewechsel oder Ausscheiden die Daten löschen: *Einstellungen → Dienstplan → „Zugang entfernen“* und *Einstellungen → Daten & Datenschutz → „Alle Kontakte löschen“*. Bei Verdacht, dass Schlüssel oder Kalenderlink in fremde Hände geraten sind, den Schlüssel wechseln und – falls möglich – den Kalenderlink im Online Dienstplan neu erzeugen.
 

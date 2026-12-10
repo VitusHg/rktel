@@ -1421,6 +1421,7 @@
   <symbol id="i-share" viewBox="0 0 24 24"><path class="ico-stroke" d="M12 3v12M8 7l4-4 4 4M7 11H6a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></symbol>
   <symbol id="i-bubble" viewBox="0 0 24 24"><path class="ico-stroke" d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 4v-4h0A1.5 1.5 0 0 1 4 14.5z"/></symbol>
   <symbol id="i-safari" viewBox="0 0 24 24"><circle class="ico-stroke" cx="12" cy="12" r="9" style="stroke-width:1.8"/><path fill="currentColor" d="M15.5 8.5l-2 5-5 2 2-5z"/></symbol>
+  <symbol id="i-truck" viewBox="0 0 24 24"><path fill="currentColor" d="M3 6a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h.6a2.5 2.5 0 0 0 4.8 0H14V7a1 1 0 0 0-1-1zm13 4h1.59L20 12.41V15h-4zM6 15.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zM17.5 15a2.5 2.5 0 0 0-2.45 2h-.05v-6h2.1l3.4 3.4V15z"/></symbol>
 </svg>
 
 <div id="app">
@@ -1447,18 +1448,30 @@
     <div id="topArea" hidden>
       <div class="tiles-header">Favoriten</div>
       <div class="favoriten-list">
-        <div id="quickDialCard" class="tile quickdial" hidden>
-          <span class="sq-icon sq-orange"><svg class="ico"><use href="#i-keypad"/></svg></span>
-          <input id="quickDialSuffix" class="quickdial-suffix" type="text" inputmode="numeric" maxlength="12" placeholder="Funkrufname" aria-label="Funkrufname des Einsatzmittels" autocomplete="off" autocorrect="off" spellcheck="false" data-form-type="other">
-          <div class="tile-actions">
-            <a id="quickDialCallBtn" class="circle-btn call disabled" aria-label="Einsatzmittel anrufen"><svg class="ico"><use href="#i-phone"/></svg></a>
-          </div>
-        </div>
         <div id="favoritenItems"></div>
       </div>
     </div>
     <div id="listContainer"></div>
     <nav class="az-index" id="azIndex" aria-label="Zum Buchstaben springen" hidden></nav>
+  </section>
+
+  <!-- ===== Tab: Einsatzmittel ===== -->
+  <section class="tab-root" id="einsatzmittelView" data-tab="einsatzmittel" hidden>
+    <header class="nav-bar">
+      <div class="nav-side"></div>
+      <div class="nav-title">Einsatzmittel</div>
+      <div class="nav-side right">
+        <button id="fabAddEinsatzmittel" class="glass-btn icon-only" type="button" aria-label="Einsatzmittel hinzufügen"><svg class="ico"><use href="#i-plus"/></svg></button>
+      </div>
+    </header>
+    <h1 class="large-title">Einsatzmittel</h1>
+    <div class="search-wrap">
+      <label class="search-field">
+        <svg class="ico"><use href="#i-search"/></svg>
+        <input id="emSearchInput" type="search" inputmode="search" enterkeyhint="search" placeholder="Name, Dienststelle, Nummer" autocomplete="off" aria-label="Einsatzmittel durchsuchen">
+      </label>
+    </div>
+    <div id="einsatzmittelListContainer"></div>
   </section>
 
   <!-- ===== Tab: Dienste ===== -->
@@ -1519,6 +1532,12 @@
         <span class="row-value" id="setKurzwahlValue"></span>
         <svg class="ico row-chevron"><use href="#i-chev-r"/></svg>
       </button>
+      <button class="row has-icon" type="button" data-push="pageEinsatzmittelImport">
+        <span class="sq-icon sq-blue"><svg class="ico"><use href="#i-truck"/></svg></span>
+        <span class="row-text row-title">Einsatzmittel</span>
+        <span class="row-value" id="setEinsatzmittelValue"></span>
+        <svg class="ico row-chevron"><use href="#i-chev-r"/></svg>
+      </button>
     </div>
 
     <div class="group" style="margin-top:22px">
@@ -1545,6 +1564,16 @@
     <div class="nav-side right"><button class="glass-btn" type="button" id="contactEditBtn">Bearbeiten</button></div>
   </header>
   <div id="contactDetail"></div>
+</div>
+
+<!-- ===== Unterseite: Einsatzmittel ===== -->
+<div class="page" id="pageEinsatzmittel" data-tab="einsatzmittel" hidden>
+  <header class="nav-bar">
+    <div class="nav-side"><button class="glass-btn icon-only" type="button" data-back aria-label="Zurück"><svg class="ico"><use href="#i-chev-l"/></svg></button></div>
+    <div class="nav-title" id="emNavTitle"></div>
+    <div class="nav-side right"><button class="glass-btn" type="button" id="emEditBtn">Bearbeiten</button></div>
+  </header>
+  <div id="einsatzmittelDetail"></div>
 </div>
 
 <!-- ===== Unterseite: Doppelte Kontakte ===== -->
@@ -1689,15 +1718,23 @@
       <input id="quickDialBaseInput" type="tel" inputmode="tel" placeholder="z. B. +43664XXXXXXX" autocomplete="off" aria-label="Basisnummer Einsatzmittel">
     </div>
   </div>
-  <p class="group-footer">Mit Basisnummer erscheint bei den Favoriten eine Kachel: Basisnummer + Funkrufname. Leer lassen zum Ausblenden.</p>
+  <p class="group-footer">Wird mit dem Funkrufnamen kombiniert, den du beim Anlegen eines Einsatzmittels unter „Kurzwahl“ einträgst. Leer lassen zum Ausblenden.</p>
+</div>
 
-  <div class="group-header">Beispiel-Funkrufname</div>
+<!-- ===== Unterseite: Einsatzmittel ===== -->
+<div class="page" id="pageEinsatzmittelImport" data-tab="einstellungen" hidden>
+  <header class="nav-bar inline">
+    <div class="nav-side"><button class="glass-btn icon-only" type="button" data-back aria-label="Zurück"><svg class="ico"><use href="#i-chev-l"/></svg></button></div>
+    <div class="nav-title">Einsatzmittel</div>
+    <div class="nav-side right"></div>
+  </header>
+  <div class="group-header">Import</div>
+  <p class="group-footer" style="margin:0 16px 10px">ISSI-Rufnummern des BOS-Digitalfunks sind nicht öffentlich – als JSON-Datei importieren, die nur auf diesem Gerät gespeichert wird (Format siehe README). Vorhandene Einsatzmittel mit gleichem Namen werden aktualisiert, neue angelegt.</p>
   <div class="group">
-    <div class="row-form">
-      <input id="quickDialExampleInput" type="text" placeholder="Funkrufname" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Beispiel-Funkrufname">
-    </div>
+    <button id="emImportBtn" class="row action" type="button"><span class="row-text">JSON-Liste importieren</span></button>
+    <button id="emClearBtn" class="row destructive" type="button" hidden><span class="row-text">Alle entfernen</span></button>
   </div>
-  <p class="group-footer">Wird im leeren Wahlfeld als grauer Hinweis angezeigt, damit klar ist, was einzutippen ist.</p>
+  <input type="file" id="emImportFile" accept="application/json,.json" hidden>
 </div>
 
 <!-- ===== Unterseite: Daten & Datenschutz ===== -->
@@ -1743,6 +1780,7 @@
 <!-- ===== Tab-Leiste ===== -->
 <nav id="bottomNav" aria-label="Bereiche">
   <button data-tab="kontakte" class="active" type="button"><svg class="ico"><use href="#i-person"/></svg><span>Kontakte</span></button>
+  <button data-tab="einsatzmittel" type="button"><svg class="ico"><use href="#i-truck"/></svg><span>Einsatzmittel</span></button>
   <button data-tab="dienste" type="button" hidden><svg class="ico"><use href="#i-calendar"/></svg><span>Dienste</span></button>
   <button data-tab="einstellungen" type="button"><svg class="ico"><use href="#i-gear"/></svg><span>Einstellungen</span></button>
 </nav>
@@ -1778,6 +1816,47 @@
         <label class="row-text row-title" for="fieldPinned">Favorit</label>
         <input type="checkbox" class="switch" id="fieldPinned">
       </div>
+    </div>
+  </form>
+</div>
+
+<!-- ===== Sheet: Einsatzmittel hinzufügen/bearbeiten ===== -->
+<div id="emDialogOverlay" class="sheet-overlay" hidden>
+  <form class="bottom-sheet" id="emForm" role="dialog" aria-modal="true" aria-labelledby="emSheetTitle">
+    <div class="sheet-head" id="emSheetHead">
+      <div class="sheet-handle"></div>
+      <button type="button" id="emCancelBtn" class="glass-btn">Abbrechen</button>
+      <h2 id="emSheetTitle">Neues Einsatzmittel</h2>
+      <button type="submit" class="glass-btn tinted" style="font-weight:600">Sichern</button>
+    </div>
+
+    <div class="group" style="margin-top:8px">
+      <div class="row-form"><label for="emFieldName">Name</label><input id="emFieldName" required autocomplete="off" placeholder="z. B. RTW Hartberg 1"></div>
+      <div class="row-form"><label for="emFieldDienststelle">Dienststelle</label><input id="emFieldDienststelle" autocomplete="off"></div>
+    </div>
+
+    <div class="group-header">Kurzwahl</div>
+    <div class="group">
+      <div class="row-form"><label for="emFieldKurzwahl">Funkrufname</label><input id="emFieldKurzwahl" type="text" inputmode="numeric" autocomplete="off" autocorrect="off" spellcheck="false"></div>
+    </div>
+    <p class="group-footer" id="emKurzwahlHint"></p>
+
+    <div class="group-header">Telefonnummern</div>
+    <div class="group" id="emPhoneGroup">
+      <div id="emPhoneFields"></div>
+      <button type="button" id="emAddPhoneBtn" class="row add-row"><span class="plus-dot">+</span><span class="row-text">Telefonnummer hinzufügen</span></button>
+    </div>
+
+    <div class="group-header">ISSI (Funk)</div>
+    <div class="group" id="emIssiGroup">
+      <div id="emIssiFields"></div>
+      <button type="button" id="emAddIssiBtn" class="row add-row"><span class="plus-dot">+</span><span class="row-text">ISSI hinzufügen</span></button>
+    </div>
+    <p class="group-footer">ISSI-Rufnummern des BOS-Digitalfunks sind nicht öffentlich – größere Listen unter Einstellungen → Einsatzmittel als JSON importieren statt hier einzeln einzutippen.</p>
+
+    <div class="group-header">Notiz</div>
+    <div class="group">
+      <div class="row-form"><textarea id="emFieldNote" aria-label="Notiz"></textarea></div>
     </div>
   </form>
 </div>
@@ -1924,8 +2003,7 @@
 
   var STORAGE_KEY = "telefonbuchV1";
   var QUICKDIAL_BASE_KEY = "telefonbuchKurzwahlBasisV1";
-  var QUICKDIAL_SUFFIX_KEY = "telefonbuchKurzwahlSuffixV1";
-  var QUICKDIAL_EXAMPLE_KEY = "telefonbuchKurzwahlBeispielV1";
+  var EINSATZMITTEL_KEY = "rktelEinsatzmittelV1";
 
   var state = {
     contacts: [],
@@ -1933,7 +2011,10 @@
     activeTab: "kontakte",
     deptFilter: "",
     quickDialBase: "",
-    openContactId: null
+    openContactId: null,
+    einsatzmittel: [],
+    emSearch: "",
+    openEinsatzmittelId: null
   };
 
   // Fußzeile der Telefonliste ("Online erstellt am … Uhr. Seite 3 von 8."),
@@ -1978,16 +2059,24 @@
     }
   }
 
-  // Beispiel-Funkrufname als Hinweis im leeren Wahlfeld
-  function applyQuickDialExample() {
-    var ex = "";
-    try { ex = localStorage.getItem(QUICKDIAL_EXAMPLE_KEY) || ""; } catch (e) { /* ignorieren */ }
-    var field = document.getElementById("quickDialSuffix");
-    field.placeholder = ex || "Funkrufname";
-    // reine Ziffern -> Zifferntastatur, sonst normale Tastatur
-    field.setAttribute("inputmode", !ex || /^\d+$/.test(ex) ? "numeric" : "text");
-    document.getElementById("quickDialExampleInput").value = ex;
+  function loadEinsatzmittel() {
+    try {
+      var raw = localStorage.getItem(EINSATZMITTEL_KEY);
+      state.einsatzmittel = raw ? JSON.parse(raw) : [];
+    } catch (e) {
+      state.einsatzmittel = [];
+    }
+    if (!Array.isArray(state.einsatzmittel)) state.einsatzmittel = [];
   }
+
+  function saveEinsatzmittel() {
+    try {
+      localStorage.setItem(EINSATZMITTEL_KEY, JSON.stringify(state.einsatzmittel));
+    } catch (e) {
+      showToast("Speichern fehlgeschlagen – Gerätespeicher voll oder privater Modus?");
+    }
+  }
+
 
   function loadQuickDialBase() {
     try {
@@ -2051,6 +2140,76 @@
 
   function findContact(id) {
     return state.contacts.filter(function (c) { return c.id === id; })[0] || null;
+  }
+
+  function findEinsatzmittel(id) {
+    return state.einsatzmittel.filter(function (x) { return x.id === id; })[0] || null;
+  }
+
+  // Importierte Einsatzmittel-Liste prüfen:
+  // { "einsatzmittel": [ { "name": "...", "dienststelle": "...",
+  //     "phones": [{"label":"...","number":"..."}], "issi": [{"label":"...","number":"..."}] }, ... ] }
+  // Nur "name" ist Pflicht. Ungültige Einträge werden übersprungen.
+  function parseEinsatzmittelImport(jsonText) {
+    var data;
+    try { data = JSON.parse(jsonText); } catch (e) { throw new Error("Die Datei ist kein gültiges JSON."); }
+    var list = data && Array.isArray(data.einsatzmittel) ? data.einsatzmittel : null;
+    if (!list) throw new Error("Im JSON fehlt die Liste \"einsatzmittel\".");
+    if (list.length > 2000) throw new Error("Die Liste ist zu groß.");
+
+    function cleanEntries(arr) {
+      return (Array.isArray(arr) ? arr : []).map(function (x) {
+        var label = x && typeof x.label === "string" ? x.label.trim().slice(0, 60) : "";
+        var number = x && typeof x.number === "string" ? x.number.trim().slice(0, 40) : "";
+        return number ? { label: label, number: number } : null;
+      }).filter(Boolean);
+    }
+
+    var result = [];
+    list.forEach(function (raw) {
+      if (!raw || typeof raw !== "object") return;
+      var name = typeof raw.name === "string" ? raw.name.trim().slice(0, 200) : "";
+      if (!name) return;
+      result.push({
+        name: name,
+        dienststelle: typeof raw.dienststelle === "string" ? raw.dienststelle.trim().slice(0, 200) : "",
+        phones: cleanEntries(raw.phones),
+        issi: cleanEntries(raw.issi)
+      });
+    });
+    if (!result.length) throw new Error("Keine gültigen Einträge (mindestens \"name\") gefunden.");
+    return result;
+  }
+
+  // Mergt importierte Einsatzmittel mit vorhandenen (auch manuell angelegten)
+  // zusammen: gleicher Name (Groß-/Kleinschreibung-unabhängig) wird
+  // aktualisiert, Telefonnummern/ISSI nach Bezeichnung+Nummer zusammengeführt
+  // statt dupliziert, neue Namen werden angehängt.
+  function mergeEinsatzmittel(existing, incoming) {
+    function mergeNamed(a, b) {
+      var out = (a || []).map(function (x) { return { label: x.label, number: x.number }; });
+      (b || []).forEach(function (x) {
+        var found = out.filter(function (o) { return o.label.toLowerCase() === x.label.toLowerCase() && o.number === x.number; })[0];
+        if (!found) out.push({ label: x.label, number: x.number });
+      });
+      return out;
+    }
+    var result = (existing || []).map(function (e) {
+      return { id: e.id, name: e.name, dienststelle: e.dienststelle, phones: (e.phones || []).slice(), issi: (e.issi || []).slice(), note: e.note || "" };
+    });
+    var added = 0;
+    (incoming || []).forEach(function (e) {
+      var found = result.filter(function (r) { return r.name.toLowerCase() === e.name.toLowerCase(); })[0];
+      if (found) {
+        found.dienststelle = e.dienststelle || found.dienststelle;
+        found.phones = mergeNamed(found.phones, e.phones);
+        found.issi = mergeNamed(found.issi, e.issi);
+      } else {
+        result.push({ id: uuid(), name: e.name, dienststelle: e.dienststelle, phones: e.phones, issi: e.issi, note: "" });
+        added++;
+      }
+    });
+    return { list: result, added: added };
   }
 
   // ---------- Kontaktliste ----------
@@ -2178,6 +2337,55 @@
     if (countLine) countLine.textContent = state.contacts.length + " Kontakt(e) auf diesem Gerät gespeichert.";
     if (state.openContactId) renderContactDetail();
   }
+
+  // ---------- Einsatzmittelliste ----------
+
+  function einsatzmittelRowHtml(em) {
+    var phone = (em.phones && em.phones[0] && em.phones[0].number) || "";
+    var sub = em.dienststelle || "";
+    return (
+      '<li class="row has-icon tappable" data-einsatzmittel="' + escHtml(em.id) + '">' +
+      '<span class="sq-icon sq-blue"><svg class="ico"><use href="#i-truck"/></svg></span>' +
+      '<span class="row-text"><span class="row-title" style="display:block">' + escHtml(em.name) + "</span>" +
+      (sub ? '<span class="row-sub" style="display:block">' + escHtml(sub) + "</span>" : "") + "</span>" +
+      (phone ? waBtnHtml(phone, em.name) + callBtnHtml(phone, em.name) : "") +
+      "</li>"
+    );
+  }
+
+  function renderEinsatzmittelList() {
+    var term = state.emSearch.trim().toLowerCase();
+    var filtered = state.einsatzmittel.filter(function (em) {
+      if (!term) return true;
+      if (em.name.toLowerCase().indexOf(term) !== -1) return true;
+      if ((em.dienststelle || "").toLowerCase().indexOf(term) !== -1) return true;
+      if ((em.phones || []).some(function (p) { return (p.number || "").toLowerCase().indexOf(term) !== -1 || (p.label || "").toLowerCase().indexOf(term) !== -1; })) return true;
+      return false;
+    });
+    var sorted = filtered.slice().sort(function (a, b) { return a.name.localeCompare(b.name, "de"); });
+
+    var html;
+    if (!sorted.length) {
+      html = term
+        ? '<p class="empty-state">Keine Treffer für „' + escHtml(state.emSearch) + '“.</p>'
+        : '<p class="empty-state">Noch keine Einsatzmittel.<br>Tippe auf + oder importiere eine Liste unter Einstellungen.</p>';
+    } else {
+      html = '<ul class="group">' + sorted.map(einsatzmittelRowHtml).join("") + "</ul>";
+    }
+    document.getElementById("einsatzmittelListContainer").innerHTML = html;
+    if (state.openEinsatzmittelId) renderEinsatzmittelDetail();
+  }
+
+  document.getElementById("emSearchInput").addEventListener("input", function (e) {
+    state.emSearch = e.target.value;
+    renderEinsatzmittelList();
+  });
+
+  document.getElementById("einsatzmittelListContainer").addEventListener("click", function (e) {
+    if (e.target.closest("a")) return; // Anrufen/WhatsApp direkt
+    var row = e.target.closest("[data-einsatzmittel]");
+    if (row) openEinsatzmittel(row.dataset.einsatzmittel);
+  });
 
   // ---------- Doppelte Kontakte ----------
 
@@ -2540,6 +2748,92 @@
     if (c) openDialog(c);
   });
 
+  // ---------- Einsatzmittel-Detailseite ----------
+
+  function renderEinsatzmittelDetail() {
+    var em = findEinsatzmittel(state.openEinsatzmittelId);
+    var el = document.getElementById("einsatzmittelDetail");
+    if (!em) {
+      el.innerHTML = '<p class="empty-state">Einsatzmittel nicht gefunden.</p>';
+      return;
+    }
+    document.getElementById("emNavTitle").textContent = em.name;
+    var phones = em.phones || [];
+    var issi = em.issi || [];
+
+    el.innerHTML =
+      '<div class="contact-hero">' +
+      '<span class="sq-icon sq-blue xl"><svg class="ico"><use href="#i-truck"/></svg></span>' +
+      "<h2>" + escHtml(em.name) + "</h2>" +
+      (em.dienststelle ? '<div class="hero-chips"><span class="hero-chip">' + escHtml(em.dienststelle) + "</span></div>" : "") +
+      "</div>" +
+      (phones.length
+        ? '<div class="group-header">Telefon</div><div class="group">' + phones.map(function (p) {
+            return (
+              '<div class="row">' +
+              '<a class="row-text" href="' + escHtml(telHref(p.number)) + '"><span class="row-sub" style="display:block;margin:0">' + escHtml(p.label || "Telefon") + "</span>" +
+              '<span class="row-title phone-link" style="display:block">' + escHtml(p.number) + "</span></a>" +
+              waBtnHtml(p.number, em.name) + callBtnHtml(p.number, em.name) +
+              "</div>"
+            );
+          }).join("") + "</div>"
+        : "") +
+      (issi.length
+        ? '<div class="group-header">ISSI (Funk)</div><div class="group">' + issi.map(function (i) {
+            return (
+              '<div class="row tappable" data-action="copy-issi" data-value="' + escHtml(i.number) + '">' +
+              '<span class="row-text"><span class="row-sub" style="display:block;margin:0">' + escHtml(i.label || "ISSI") + "</span>" +
+              '<span class="row-title" style="display:block">' + escHtml(i.number) + "</span></span>" +
+              '<span class="row-value">' + icon("share") + "</span>" +
+              "</div>"
+            );
+          }).join("") + "</div>" +
+          '<p class="group-footer">ISSI-Rufnummern des BOS-Digitalfunks – zum Kopieren antippen. Anrufe darüber laufen über das Funkgerät, nicht über dieses Telefon.</p>'
+        : "") +
+      (em.note ? '<div class="group-header">Notiz</div><div class="group"><div class="row"><span class="row-text" style="white-space:pre-line">' + escHtml(em.note) + "</span></div></div>" : "") +
+      '<div class="group" style="margin-top:22px">' +
+      '<button type="button" class="row action" data-action="edit-em"><span class="row-text">Einsatzmittel bearbeiten</span></button>' +
+      '<button type="button" class="row destructive" data-action="delete-em"><span class="row-text">Einsatzmittel löschen</span></button>' +
+      "</div>";
+  }
+
+  function openEinsatzmittel(id) {
+    state.openEinsatzmittelId = id;
+    renderEinsatzmittelDetail();
+    pushPageHere("pageEinsatzmittel");
+  }
+
+  document.getElementById("einsatzmittelDetail").addEventListener("click", function (e) {
+    var em = findEinsatzmittel(state.openEinsatzmittelId);
+    if (!em) return;
+    var action = e.target.closest("[data-action]");
+    if (!action) return;
+    if (action.dataset.action === "copy-issi") {
+      var val = action.dataset.value;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(val).then(function () { showToast("ISSI kopiert."); }).catch(function () { showToast(val); });
+      } else {
+        showToast(val);
+      }
+    } else if (action.dataset.action === "delete-em") {
+      if (!confirm("„" + em.name + "“ wirklich löschen?")) return;
+      state.einsatzmittel = state.einsatzmittel.filter(function (x) { return x.id !== em.id; });
+      saveEinsatzmittel();
+      goBack();
+      state.openEinsatzmittelId = null;
+      renderEinsatzmittelList();
+      renderSettingsRoot();
+      showToast("Einsatzmittel gelöscht.");
+    } else if (action.dataset.action === "edit-em") {
+      openEinsatzmittelDialog(em);
+    }
+  });
+
+  document.getElementById("emEditBtn").addEventListener("click", function () {
+    var em = findEinsatzmittel(state.openEinsatzmittelId);
+    if (em) openEinsatzmittelDialog(em);
+  });
+
   document.getElementById("listContainer").addEventListener("click", function (e) {
     if (e.target.closest("a")) return; // Anrufen-Button direkt
     var row = e.target.closest("[data-contact]");
@@ -2548,8 +2842,8 @@
 
   // ---------- Navigation: Tabs + Unterseiten (wie iOS) ----------
 
-  var TAB_VIEWS = { kontakte: "kontakteView", dienste: "diensteView", einstellungen: "einstellungenView" };
-  var stacks = { kontakte: [], dienste: [], einstellungen: [] };
+  var TAB_VIEWS = { kontakte: "kontakteView", einsatzmittel: "einsatzmittelView", dienste: "diensteView", einstellungen: "einstellungenView" };
+  var stacks = { kontakte: [], einsatzmittel: [], dienste: [], einstellungen: [] };
 
   function currentStack() { return stacks[state.activeTab]; }
 
@@ -2612,6 +2906,7 @@
 
   function goBack() {
     if (!dialogOverlay.hidden) { closeDialog(); return; }
+    if (!emDialogOverlay.hidden) { closeEinsatzmittelDialog(); return; }
     popPage();
   }
 
@@ -2646,7 +2941,7 @@
       btn.setAttribute("aria-current", btn.dataset.tab === tab ? "page" : "false");
     });
     if (prev !== tab) {
-      animateIn(document.getElementById(tab === "dienste" ? "dpList" : tab === "kontakte" ? "listContainer" : "einstellungenView"));
+      animateIn(document.getElementById(tab === "dienste" ? "dpList" : tab === "kontakte" ? "listContainer" : tab === "einsatzmittel" ? "einsatzmittelListContainer" : "einstellungenView"));
       // Sperre gilt pro Tab: neu ansetzen, sonst würde die alte Position übernommen
       lockedScrollY = null;
       document.documentElement.classList.remove("scroll-locked");
@@ -2694,7 +2989,7 @@
   var backArmed = false, ignoreNextPop = false;
 
   function anythingOpen() {
-    return !dialogOverlay.hidden || currentStack().length > 0;
+    return !dialogOverlay.hidden || !emDialogOverlay.hidden || currentStack().length > 0;
   }
 
   // Hauptseite einfrieren, solange eine Unterseite, das Sheet oder die
@@ -2857,24 +3152,10 @@
     document.addEventListener("touchcancel", end);
   })();
 
-  // ---------- Kurzwahl Einsatzmittel + Favoriten ----------
+  // ---------- Favoriten ----------
 
   var topAreaEl = document.getElementById("topArea");
-  var quickDialCardEl = document.getElementById("quickDialCard");
-  var quickDialSuffixEl = document.getElementById("quickDialSuffix");
-  var quickDialCallBtn = document.getElementById("quickDialCallBtn");
   var favoritenListEl = document.getElementById("favoritenItems");
-
-  function updateQuickDialCallBtn() {
-    var suffix = quickDialSuffixEl.value.trim();
-    if (suffix && state.quickDialBase) {
-      quickDialCallBtn.href = telHref(state.quickDialBase + suffix);
-      quickDialCallBtn.classList.remove("disabled");
-    } else {
-      quickDialCallBtn.removeAttribute("href");
-      quickDialCallBtn.classList.add("disabled");
-    }
-  }
 
   function favoritTileHtml(c) {
     var phone = (c.phones && c.phones[0]) || "";
@@ -2888,16 +3169,13 @@
   }
 
   function renderTopArea() {
-    quickDialCardEl.hidden = !state.quickDialBase;
-    updateQuickDialCallBtn();
-
     var pinned = state.contacts.filter(function (c) { return c.pinned; })
       .slice()
       .sort(function (a, b) { return a.name.localeCompare(b.name, "de"); });
     favoritenListEl.innerHTML = pinned.map(favoritTileHtml).join("");
 
     // Bei aktiver Suche nur die Trefferliste zeigen
-    topAreaEl.hidden = !!state.search.trim() || !!state.deptFilter || !(state.quickDialBase || pinned.length);
+    topAreaEl.hidden = !!state.search.trim() || !!state.deptFilter || !pinned.length;
   }
 
   favoritenListEl.addEventListener("click", function (e) {
@@ -2906,28 +3184,9 @@
     if (av) openContact(av.dataset.contact);
   });
 
-  // Die Einsatzmittel-Nummer wird nie gespeichert: nach dem Anruf und wenn
-  // die App in den Hintergrund geht, ist das Feld wieder leer.
-  function clearQuickDial() {
-    quickDialSuffixEl.value = "";
-    updateQuickDialCallBtn();
-  }
-
-  quickDialSuffixEl.addEventListener("input", updateQuickDialCallBtn);
-  quickDialCallBtn.addEventListener("click", function () {
-    if (quickDialCallBtn.classList.contains("disabled")) return;
-    quickDialSuffixEl.blur();
-    setTimeout(clearQuickDial, 400); // erst nach dem Start des Anrufs leeren
-  });
-  document.addEventListener("visibilitychange", function () {
-    if (document.visibilityState === "hidden") clearQuickDial();
-  });
-  window.addEventListener("pageshow", clearQuickDial); // auch bei Wiederherstellung aus dem Verlauf
-
   document.getElementById("quickDialBaseInput").addEventListener("change", function (e) {
     state.quickDialBase = e.target.value.trim();
     saveQuickDialBase();
-    renderTopArea();
     renderSettingsRoot();
     showToast("Gespeichert.");
   });
@@ -2978,12 +3237,6 @@
     if (darkQuery.addEventListener) darkQuery.addEventListener("change", onSchemeChange);
     else if (darkQuery.addListener) darkQuery.addListener(onSchemeChange);
   }
-
-  document.getElementById("quickDialExampleInput").addEventListener("change", function (e) {
-    try { localStorage.setItem(QUICKDIAL_EXAMPLE_KEY, e.target.value.trim()); } catch (err) { /* ignorieren */ }
-    applyQuickDialExample();
-    showToast("Gespeichert.");
-  });
 
   // ---------- Suche ----------
 
@@ -3196,6 +3449,146 @@
     renderDienste(); // Kollegen im Dienstplan sofort mit Telefonnummer zeigen
     closeDialog();
     showToast(wasEditing ? "Gespeichert." : "Kontakt angelegt.");
+  });
+
+  // ---------- Einsatzmittel-Dialog ----------
+
+  var emDialogOverlay = document.getElementById("emDialogOverlay");
+  var emForm = document.getElementById("emForm");
+  var emPhoneFieldsEl = document.getElementById("emPhoneFields");
+  var emIssiFieldsEl = document.getElementById("emIssiFields");
+  var emKurzwahlInput = document.getElementById("emFieldKurzwahl");
+  var emKurzwahlHintEl = document.getElementById("emKurzwahlHint");
+  var emEditingId = null;
+
+  function emAddPhoneRow(entry) {
+    var row = document.createElement("div");
+    row.className = "row-form phone-input-row";
+    row.innerHTML =
+      '<button type="button" class="remove-phone-btn" aria-label="Nummer entfernen">−</button>' +
+      '<input class="em-phone-label" type="text" placeholder="Bezeichnung (z. B. Diensthandy)" value="' + escHtml((entry && entry.label) || "") + '">' +
+      '<input class="em-phone-number" type="tel" inputmode="tel" placeholder="Telefonnummer" value="' + escHtml((entry && entry.number) || "") + '">';
+    row.querySelector(".remove-phone-btn").addEventListener("click", function () { row.remove(); });
+    emPhoneFieldsEl.appendChild(row);
+    return row;
+  }
+
+  function emAddIssiRow(entry) {
+    var row = document.createElement("div");
+    row.className = "row-form phone-input-row";
+    row.innerHTML =
+      '<button type="button" class="remove-phone-btn" aria-label="ISSI entfernen">−</button>' +
+      '<input class="em-issi-label" type="text" placeholder="Bezeichnung (z. B. Mobilfunkgerät)" value="' + escHtml((entry && entry.label) || "") + '">' +
+      '<input class="em-issi-number" type="text" inputmode="numeric" placeholder="ISSI" value="' + escHtml((entry && entry.number) || "") + '">';
+    row.querySelector(".remove-phone-btn").addEventListener("click", function () { row.remove(); });
+    emIssiFieldsEl.appendChild(row);
+    return row;
+  }
+
+  document.getElementById("emAddPhoneBtn").addEventListener("click", function () {
+    emAddPhoneRow(null).querySelector(".em-phone-label").focus();
+  });
+  document.getElementById("emAddIssiBtn").addEventListener("click", function () {
+    emAddIssiRow(null).querySelector(".em-issi-label").focus();
+  });
+
+  function updateEmKurzwahlHint() {
+    var suffix = emKurzwahlInput.value.trim();
+    if (!state.quickDialBase) {
+      emKurzwahlHintEl.textContent = "Basisnummer unter Einstellungen → Kurzwahl festlegen, dann hier nur den Funkrufnamen eintragen.";
+    } else if (suffix) {
+      emKurzwahlHintEl.textContent = "Ergibt: " + state.quickDialBase + suffix;
+    } else {
+      emKurzwahlHintEl.textContent = "Basisnummer: " + state.quickDialBase;
+    }
+  }
+  emKurzwahlInput.addEventListener("input", updateEmKurzwahlHint);
+
+  function openEinsatzmittelDialog(em) {
+    emEditingId = em ? em.id : null;
+    document.getElementById("emSheetTitle").textContent = em ? "Bearbeiten" : "Neues Einsatzmittel";
+    document.getElementById("emFieldName").value = em ? em.name : "";
+    document.getElementById("emFieldDienststelle").value = em ? em.dienststelle || "" : "";
+    document.getElementById("emFieldNote").value = em ? em.note || "" : "";
+
+    var phones = (em && em.phones) || [];
+    var kurzwahlEntry = phones.filter(function (p) { return p.kurzwahlSuffix; })[0];
+    var otherPhones = phones.filter(function (p) { return !p.kurzwahlSuffix; });
+    emKurzwahlInput.value = kurzwahlEntry ? kurzwahlEntry.kurzwahlSuffix : "";
+    updateEmKurzwahlHint();
+
+    emPhoneFieldsEl.innerHTML = "";
+    otherPhones.forEach(function (p) { emAddPhoneRow(p); });
+
+    emIssiFieldsEl.innerHTML = "";
+    ((em && em.issi) || []).forEach(function (i) { emAddIssiRow(i); });
+
+    emForm.style.transform = "";
+    emDialogOverlay.hidden = false;
+    emForm.scrollTop = 0;
+    syncBackHandler();
+    if (!em) setTimeout(function () { document.getElementById("emFieldName").focus(); }, 350);
+  }
+
+  function closeEinsatzmittelDialog() {
+    if (emDialogOverlay.hidden) return;
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    emDialogOverlay.hidden = true;
+    emEditingId = null;
+    syncBackHandler();
+  }
+
+  document.getElementById("fabAddEinsatzmittel").addEventListener("click", function () { openEinsatzmittelDialog(null); });
+  document.getElementById("emCancelBtn").addEventListener("click", function () { closeEinsatzmittelDialog(); });
+  emDialogOverlay.addEventListener("click", function (e) { if (e.target === emDialogOverlay) closeEinsatzmittelDialog(); });
+
+  emForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var name = document.getElementById("emFieldName").value.trim();
+    if (!name) {
+      showToast("Bitte einen Namen eingeben.");
+      return;
+    }
+    var dienststelle = document.getElementById("emFieldDienststelle").value.trim();
+    var note = document.getElementById("emFieldNote").value.trim();
+
+    var phones = Array.prototype.map.call(emPhoneFieldsEl.querySelectorAll(".phone-input-row"), function (row) {
+      var label = row.querySelector(".em-phone-label").value.trim();
+      var number = row.querySelector(".em-phone-number").value.trim();
+      return number ? { label: label, number: number } : null;
+    }).filter(Boolean);
+
+    var kwSuffix = emKurzwahlInput.value.trim();
+    if (kwSuffix && state.quickDialBase) {
+      phones.unshift({ label: "Kurzwahl", number: state.quickDialBase + kwSuffix, kurzwahlSuffix: kwSuffix });
+    }
+
+    var issi = Array.prototype.map.call(emIssiFieldsEl.querySelectorAll(".phone-input-row"), function (row) {
+      var label = row.querySelector(".em-issi-label").value.trim();
+      var number = row.querySelector(".em-issi-number").value.trim();
+      return number ? { label: label, number: number } : null;
+    }).filter(Boolean);
+
+    if (emEditingId) {
+      var existing = findEinsatzmittel(emEditingId);
+      if (existing) {
+        existing.name = name;
+        existing.dienststelle = dienststelle;
+        existing.note = note;
+        existing.phones = phones;
+        existing.issi = issi;
+      }
+    } else {
+      state.einsatzmittel.push({ id: uuid(), name: name, dienststelle: dienststelle, phones: phones, issi: issi, note: note });
+    }
+
+    saveEinsatzmittel();
+    renderEinsatzmittelList();
+    renderSettingsRoot();
+    var wasEditingEm = !!emEditingId;
+    if (state.openEinsatzmittelId) renderEinsatzmittelDetail();
+    closeEinsatzmittelDialog();
+    showToast(wasEditingEm ? "Gespeichert." : "Einsatzmittel angelegt.");
   });
 
   // ---------- Export / Reset ----------
@@ -3736,6 +4129,8 @@
   function renderSettingsRoot() {
     document.getElementById("setDienstplanValue").textContent = dpIsConfigured() ? "Verbunden" : "Aus";
     document.getElementById("setKurzwahlValue").textContent = state.quickDialBase || "Aus";
+    document.getElementById("setEinsatzmittelValue").textContent = state.einsatzmittel.length || "";
+    document.getElementById("emClearBtn").hidden = !state.einsatzmittel.length;
   }
 
   function renderDpSettings() {
@@ -3953,6 +4348,38 @@
     }).catch(function (err) {
       showToast("Import fehlgeschlagen: " + (err && err.message ? err.message : "unbekannter Fehler"));
     });
+  });
+
+  document.getElementById("emImportBtn").addEventListener("click", function () { document.getElementById("emImportFile").click(); });
+
+  document.getElementById("emImportFile").addEventListener("change", function (e) {
+    var file = e.target.files && e.target.files[0];
+    e.target.value = "";
+    if (!file) return;
+    if (file.size > 2 * 1024 * 1024) {
+      showToast("Datei zu groß.");
+      return;
+    }
+    file.text().then(function (text) {
+      var incoming = parseEinsatzmittelImport(text);
+      var merged = mergeEinsatzmittel(state.einsatzmittel, incoming);
+      state.einsatzmittel = merged.list;
+      saveEinsatzmittel();
+      renderEinsatzmittelList();
+      renderSettingsRoot();
+      showToast(merged.added + " neu, " + (incoming.length - merged.added) + " aktualisiert.");
+    }).catch(function (err) {
+      showToast("Import fehlgeschlagen: " + (err && err.message ? err.message : "unbekannter Fehler"));
+    });
+  });
+
+  document.getElementById("emClearBtn").addEventListener("click", function () {
+    if (!confirm("Alle Einsatzmittel entfernen?")) return;
+    state.einsatzmittel = [];
+    saveEinsatzmittel();
+    renderEinsatzmittelList();
+    renderSettingsRoot();
+    showToast("Einsatzmittel entfernt.");
   });
 
   document.getElementById("dpPortalSafari").addEventListener("change", function (e) {
@@ -4339,15 +4766,12 @@
   loadContacts();
   loadQuickDialBase();
   document.getElementById("quickDialBaseInput").value = state.quickDialBase;
-  applyQuickDialExample();
+  loadEinsatzmittel();
   updateThemeColor();
   renderThemeChoices();
 
-  // Früher gespeicherte Einsatzmittel-Nummer entfernen
-  try { localStorage.removeItem(QUICKDIAL_SUFFIX_KEY); } catch (e) { /* ignorieren */ }
-  clearQuickDial();
-
   renderList();
+  renderEinsatzmittelList();
   // Mit eingerichtetem Dienstplan startet die App direkt bei den Diensten
   dpUpdateTabVisibility();
   setActiveTab(dpIsConfigured() ? "dienste" : "kontakte");
