@@ -1722,10 +1722,15 @@
     <div class="nav-side right"></div>
   </header>
   <div class="group-header">Import</div>
-  <p class="group-footer" style="margin:0 16px 10px">ISSI-Rufnummern des BOS-Digitalfunks sind nicht öffentlich – als JSON-Datei importieren, die nur auf diesem Gerät gespeichert wird (Format siehe README). Vorhandene Einsatzmittel mit gleichem Namen werden aktualisiert, neue angelegt.</p>
+  <p class="group-footer" style="margin:0 16px 10px">ISSI-Rufnummern des BOS-Digitalfunks sind nicht öffentlich – als JSON-Datei importieren, die nur auf diesem Gerät gespeichert wird (Format siehe README). Vorhandene Einsatzmittel mit gleichem Namen werden aktualisiert, neue angelegt. Dieselbe Datei kann zusätzlich ein "issiSchema" für den ISSI-Baukasten enthalten.</p>
   <div class="group">
     <button id="emImportBtn" class="row action" type="button"><span class="row-text">JSON-Liste importieren</span></button>
     <button id="emClearBtn" class="row destructive" type="button" hidden><span class="row-text">Alle entfernen</span></button>
+  </div>
+  <div class="group-header">ISSI-Baukasten</div>
+  <p class="group-footer" id="emIssiSchemaStatus" style="margin:0 16px 10px"></p>
+  <div class="group">
+    <button id="emIssiSchemaClearBtn" class="row destructive" type="button" hidden><span class="row-text">ISSI-Schema entfernen</span></button>
   </div>
   <input type="file" id="emImportFile" accept="application/json,.json" hidden>
 </div>
@@ -1873,24 +1878,7 @@
     <div class="group" id="emIssiBuilderPanel" hidden>
       <div class="row-form">
         <label for="emIssiBuilderType">Einheitentyp im gewählten Bezirk</label>
-        <select id="emIssiBuilderType">
-          <option value="fixstation">Fixstation Bezirk</option>
-          <option value="kdofzg">Kommandofahrzeug</option>
-          <option value="brk">Bezirksrettungskommandant</option>
-          <option value="fgg1">FGG 1</option>
-          <option value="fgg2">FGG 2</option>
-          <option value="fgg3">FGG 3</option>
-          <option value="fgg4">FGG 4</option>
-          <option value="fgg5">FGG 5</option>
-          <option value="fgg6">FGG 6</option>
-          <option value="fgg7">FGG 7a</option>
-          <option value="fgg8">FGG 7b</option>
-          <option value="rtwsew">RTW/SEW (nur Bereich)</option>
-          <option value="bktwr">BKTW-R (nur Bereich)</option>
-          <option value="bktw">BKTW (nur Bereich)</option>
-          <option value="handkdo">Handfunkgeräte Kommando (nur Bereich)</option>
-          <option value="handbezirk">Handfunkgeräte Bezirk (nur Bereich)</option>
-        </select>
+        <select id="emIssiBuilderType"></select>
       </div>
       <p class="group-footer" id="emIssiBuilderResult" style="margin:0 16px 10px"></p>
       <button type="button" id="emIssiBuilderInsertBtn" class="row add-row" hidden><span class="plus-dot">+</span><span class="row-text">Vorschlag übernehmen</span></button>
@@ -2046,6 +2034,7 @@
 
   var STORAGE_KEY = "telefonbuchV1";
   var EINSATZMITTEL_KEY = "rktelEinsatzmittelV1";
+  var ISSI_SCHEMA_KEY = "rktelIssiSchemaV1";
 
   var state = {
     contacts: [],
@@ -2055,7 +2044,8 @@
     openContactId: null,
     einsatzmittel: [],
     emSearch: "",
-    openEinsatzmittelId: null
+    openEinsatzmittelId: null,
+    issiSchema: null
   };
 
   // Fußzeile der Telefonliste ("Online erstellt am … Uhr. Seite 3 von 8."),
@@ -2113,6 +2103,27 @@
   function saveEinsatzmittel() {
     try {
       localStorage.setItem(EINSATZMITTEL_KEY, JSON.stringify(state.einsatzmittel));
+    } catch (e) {
+      showToast("Speichern fehlgeschlagen – Gerätespeicher voll oder privater Modus?");
+    }
+  }
+
+  // ISSI-Schema (Bezirk→Präfix, Einheitentypen) für den ISSI-Baukasten: enthält
+  // potenziell nichtöffentliche Strukturdaten, deshalb nur per JSON-Import geladen
+  // und rein lokal gespeichert - nie Teil des Quellcodes.
+  function loadIssiSchema() {
+    try {
+      var raw = localStorage.getItem(ISSI_SCHEMA_KEY);
+      state.issiSchema = raw ? JSON.parse(raw) : null;
+    } catch (e) {
+      state.issiSchema = null;
+    }
+  }
+
+  function saveIssiSchema() {
+    try {
+      if (state.issiSchema) localStorage.setItem(ISSI_SCHEMA_KEY, JSON.stringify(state.issiSchema));
+      else localStorage.removeItem(ISSI_SCHEMA_KEY);
     } catch (e) {
       showToast("Speichern fehlgeschlagen – Gerätespeicher voll oder privater Modus?");
     }
@@ -2242,6 +2253,54 @@
       }
     });
     return { list: result, added: added };
+  }
+
+  // Liest ein optionales "issiSchema" aus einer importierten JSON-Datei (Bezirk→Präfix,
+  // Einheitentypen für den ISSI-Baukasten). Validiert/bereinigt nur die Form - die
+  // eigentlichen Werte kommen ausschließlich aus der lokal importierten Datei.
+  function parseIssiSchema(data) {
+    var s = data && data.issiSchema;
+    if (!s || typeof s !== "object") return null;
+
+    function str(v, max) { return typeof v === "string" ? v.trim().slice(0, max || 100) : ""; }
+    function cleanRange(r) {
+      return Array.isArray(r) && r.length === 2 && typeof r[0] === "number" && typeof r[1] === "number" ? [r[0], r[1]] : null;
+    }
+
+    var districts = (Array.isArray(s.districts) ? s.districts : []).map(function (d) {
+      var name = str(d && d.name);
+      if (!name) return null;
+      return { name: name, mobil: str(d.mobil, 20), hand: str(d.hand, 20) };
+    }).filter(Boolean);
+
+    var unitTypes = (Array.isArray(s.unitTypes) ? s.unitTypes : []).map(function (t) {
+      var key = str(t && t.key, 40), label = str(t && t.label, 100);
+      if (!key || !label) return null;
+      var out = { key: key, label: label };
+      if (str(t.mobilExact, 10)) out.mobilExact = str(t.mobilExact, 10);
+      if (str(t.handExact, 10)) out.handExact = str(t.handExact, 10);
+      var mr = cleanRange(t.mobilRange); if (mr) out.mobilRange = mr;
+      var hr = cleanRange(t.handRange); if (hr) out.handRange = hr;
+      return out;
+    }).filter(Boolean);
+
+    var special = (Array.isArray(s.special) ? s.special : []).map(function (sp) {
+      var prefix = str(sp && sp.prefix, 20);
+      if (!prefix) return null;
+      var out = { prefix: prefix, bezirk: str(sp.bezirk, 100), geraet: str(sp.geraet, 40), label: str(sp.label, 100) };
+      if (sp.offsets && typeof sp.offsets === "object") {
+        out.offsets = {};
+        Object.keys(sp.offsets).forEach(function (k) {
+          var v = str(sp.offsets[k], 100);
+          if (v) out.offsets[str(k, 10)] = v;
+        });
+        out.fallbackLabel = str(sp.fallbackLabel, 100);
+      }
+      return out;
+    }).filter(Boolean);
+
+    if (!districts.length && !unitTypes.length && !special.length) return null;
+    return { districts: districts, unitTypes: unitTypes, special: special };
   }
 
   // ---------- Kontaktliste ----------
@@ -3490,115 +3549,81 @@
   });
 
   // ---------- ISSI-Baukasten ----------
-  // Abgeleitet aus "Digitalfunk BOS im Rettungsdienst", Abschnitt 5 (Rufnummernplan ISSI).
-  // Baut/erkennt nur mechanisch dokumentierte Einzelnummern - erfindet nie eine konkrete
-  // Fahrzeugzuordnung innerhalb eines Bereichs (RTW/SEW, BKTW, BKTW-R, Handfunkgeräte, NAW/NEF).
-
-  var ISSI_DISTRICTS = [
-    { name: "Bruck/Kapfenberg", mobil: "066511", hand: "066611" },
-    { name: "Deutschlandsberg", mobil: "066312", hand: "066412" },
-    { name: "Feldbach", mobil: "066314", hand: "066414" },
-    { name: "Fürstenfeld", mobil: "066315", hand: "066415" },
-    { name: "Graz-Stadt", mobil: "066716", hand: "066816" },
-    { name: "Graz-Umgebung", mobil: "066717", hand: "066817" },
-    { name: "Hartberg", mobil: "066018", hand: "066028" },
-    { name: "Judenburg", mobil: "066119", hand: "066219" },
-    { name: "Knittelfeld", mobil: "066521", hand: "066621" },
-    { name: "Leibnitz", mobil: "066322", hand: "066422" },
-    { name: "Leoben", mobil: "066523", hand: "066623" },
-    { name: "Liezen", mobil: "066124", hand: "066224" },
-    { name: "Murau", mobil: "066126", hand: "066226" },
-    { name: "Mürzzuschlag", mobil: "066527", hand: "066627" },
-    { name: "Radkersburg", mobil: "066328", hand: "066428" },
-    { name: "Voitsberg", mobil: "066729", hand: "066829" },
-    { name: "Weiz", mobil: "066730", hand: "066830" }
-  ];
-
-  var ISSI_FGG_LABELS = ["FGG 1", "FGG 2", "FGG 3", "FGG 4", "FGG 5", "FGG 6", "FGG 7a", "FGG 7b"];
-  var ISSI_FGG_OFFSETS = ["51", "52", "53", "54", "55", "56", "57", "58"];
-
-  var ISSI_UNIT_TYPES = [
-    { key: "fixstation", label: "Fixstation Bezirk", mobilExact: "00", handExact: null },
-    { key: "kdofzg", label: "Kommandofahrzeug", mobilExact: "01", handExact: "01" },
-    { key: "handkdo", label: "Handfunkgeräte Kommando", handRange: { from: 2, to: 9 } },
-    { key: "rtwsew", label: "RTW/SEW", mobilRange: { from: 11, to: 49 }, handRange: { from: 11, to: 49 } },
-    { key: "brk", label: "Bezirksrettungskommandant", mobilExact: "50", handExact: "50" }
-  ].concat(ISSI_FGG_LABELS.map(function (label, i) {
-    return { key: "fgg" + (i + 1), label: label, handExact: ISSI_FGG_OFFSETS[i] };
-  })).concat([
-    { key: "bktwr", label: "BKTW-R", mobilRange: { from: 60, to: 69 }, handRange: { from: 60, to: 69 } },
-    { key: "bktw", label: "BKTW", mobilRange: { from: 70, to: 79 }, handRange: { from: 70, to: 79 } },
-    { key: "handbezirk", label: "Handfunkgeräte Bezirk", handRange: { from: 80, to: 99 } }
-  ]);
+  // Enthält absichtlich KEINE Bezirks-/Präfix-/Rufnummerndaten im Quellcode: ISSI-Zuordnungen
+  // sind nichtöffentlich und gehören nicht ins öffentliche Repo. Dieser Code ist nur die
+  // generische Rechenlogik; die eigentlichen Daten lädt jede/r selbst per JSON-Import
+  // (Einstellungen → Einsatzmittel) in state.issiSchema, siehe README.
 
   function pad2(n) { return (n < 10 ? "0" : "") + n; }
 
   function issiFindDistrict(name) {
-    return ISSI_DISTRICTS.filter(function (d) { return d.name === name; })[0] || null;
+    var districts = (state.issiSchema && state.issiSchema.districts) || [];
+    return districts.filter(function (d) { return d.name === name; })[0] || null;
   }
 
-  // 7-stelliges Präfix für NAW/NEF: wird aus dem reguären 6-stelligen Präfix abgeleitet
-  // (Stelle 5 wird "3", der alte Rest rückt eine Stelle weiter) - mechanisch aus dem
-  // Funkplan nachvollzogen, nicht geraten; gilt auch für die Hartberg-Ausnahme.
+  // 7-stelliges Präfix für NAW/NEF: wird aus dem regulären 6-stelligen Präfix abgeleitet
+  // (Stelle 5 wird "3", der alte Rest rückt eine Stelle weiter) - reine Formel, operiert
+  // nur auf Daten aus dem importierten Schema, enthält selbst keine Rufnummern.
   function issiNawNefRoot(prefix6) {
     return prefix6.slice(0, 4) + "3" + prefix6.slice(4, 6);
   }
 
-  // Baut die exakte(n) ISSI für Bezirk + Einheitentyp, wenn eindeutig dokumentiert.
+  // Baut die exakte(n) ISSI für Bezirk + Einheitentyp, wenn im geladenen Schema eindeutig
+  // dokumentiert. Ohne importiertes Schema (state.issiSchema) gibt es nichts zu bauen.
   function issiBuild(bezirkName, typeKey) {
+    if (!state.issiSchema) return null;
     var d = issiFindDistrict(bezirkName);
-    var t = ISSI_UNIT_TYPES.filter(function (x) { return x.key === typeKey; })[0];
+    var t = (state.issiSchema.unitTypes || []).filter(function (x) { return x.key === typeKey; })[0];
     if (!d || !t) return null;
     var out = { label: t.label, mobil: null, hand: null, rangeNote: "" };
     if (t.mobilExact) out.mobil = d.mobil + t.mobilExact;
     if (t.handExact) out.hand = d.hand + t.handExact;
     var notes = [];
-    if (t.mobilRange) notes.push("Mobil " + (d.mobil + pad2(t.mobilRange.from)) + "–" + (d.mobil + pad2(t.mobilRange.to)));
-    if (t.handRange) notes.push("Hand " + (d.hand + pad2(t.handRange.from)) + "–" + (d.hand + pad2(t.handRange.to)));
+    if (t.mobilRange) notes.push("Mobil " + (d.mobil + pad2(t.mobilRange[0])) + "–" + (d.mobil + pad2(t.mobilRange[1])));
+    if (t.handRange) notes.push("Hand " + (d.hand + pad2(t.handRange[0])) + "–" + (d.hand + pad2(t.handRange[1])));
     out.rangeNote = notes.join(", ");
     return out;
   }
 
-  // Erkennt zu einer eingegebenen ISSI Bezirk + Einheitentyp. Reine Mustererkennung -
-  // auch Bereiche werden erkannt/benannt, aber nie als Einzelnummer vorgeschlagen.
+  // Erkennt zu einer eingegebenen ISSI Bezirk + Einheitentyp anhand des geladenen Schemas.
+  // Reine Mustererkennung - auch Bereiche werden benannt, aber nie als Einzelnummer
+  // vorgeschlagen. Ohne importiertes Schema wird nichts erkannt (kein Rätselraten).
   function issiDecode(number) {
+    if (!state.issiSchema) return null;
     var n = String(number || "").replace(/\D/g, "");
     if (n.length !== 8) return null;
     var prefix6 = n.slice(0, 6), suffix2 = n.slice(6, 8), suffixNum = parseInt(suffix2, 10);
+    var districts = state.issiSchema.districts || [];
+    var unitTypes = state.issiSchema.unitTypes || [];
 
-    for (var i = 0; i < ISSI_DISTRICTS.length; i++) {
-      var d = ISSI_DISTRICTS[i];
+    for (var i = 0; i < districts.length; i++) {
+      var d = districts[i];
       var isMobil = prefix6 === d.mobil, isHand = prefix6 === d.hand;
       if (isMobil || isHand) {
         var geraet = isMobil ? "Mobilfunkgerät" : "Handfunkgerät";
-        for (var j = 0; j < ISSI_UNIT_TYPES.length; j++) {
-          var t = ISSI_UNIT_TYPES[j];
+        for (var j = 0; j < unitTypes.length; j++) {
+          var t = unitTypes[j];
           var exact = isMobil ? t.mobilExact : t.handExact;
           if (exact && exact === suffix2) return { bezirk: d.name, label: t.label, geraet: geraet, isRange: false };
           var range = isMobil ? t.mobilRange : t.handRange;
-          if (range && suffixNum >= range.from && suffixNum <= range.to) return { bezirk: d.name, label: t.label, geraet: geraet, isRange: true };
+          if (range && suffixNum >= range[0] && suffixNum <= range[1]) return { bezirk: d.name, label: t.label, geraet: geraet, isRange: true };
         }
         return { bezirk: d.name, label: "nicht näher zugeordnete Einheit", geraet: geraet, isRange: true };
       }
-      if (n.slice(0, 7) === issiNawNefRoot(d.mobil)) return { bezirk: d.name, label: "NAW/NEF", geraet: "Mobilfunkgerät", isRange: true };
-      if (n.slice(0, 7) === issiNawNefRoot(d.hand)) return { bezirk: d.name, label: "NAW/NEF", geraet: "Handfunkgerät", isRange: true };
+      if (d.mobil && n.slice(0, 7) === issiNawNefRoot(d.mobil)) return { bezirk: d.name, label: "NAW/NEF", geraet: "Mobilfunkgerät", isRange: true };
+      if (d.hand && n.slice(0, 7) === issiNawNefRoot(d.hand)) return { bezirk: d.name, label: "NAW/NEF", geraet: "Handfunkgerät", isRange: true };
     }
 
-    if (prefix6 === "066500") {
-      var lvNamed = { "00": "Meldesammelstelle", "01": "Präsident des Landesverbandes", "50": "Landesrettungskommandant", "60": "Landesrettungskommandant (Stellvertreter)" };
-      ISSI_FGG_OFFSETS.forEach(function (off, i) {
-        lvNamed[off] = ISSI_FGG_LABELS[i] + " Landesverband";
-        lvNamed[String(parseInt(off, 10) + 10)] = ISSI_FGG_LABELS[i] + " Landesverband (Stellvertreter)";
-      });
-      return { bezirk: "Landesverband", label: lvNamed[suffix2] || "Kommandofunktion Landesverband", geraet: "Handfunkgerät", isRange: !lvNamed[suffix2] };
+    var special = state.issiSchema.special || [];
+    for (var k = 0; k < special.length; k++) {
+      var sp = special[k];
+      if (n.slice(0, sp.prefix.length) !== sp.prefix) continue;
+      if (sp.offsets) {
+        var named = sp.offsets[suffix2];
+        return { bezirk: sp.bezirk, label: named || sp.fallbackLabel || "nicht näher zugeordnete Einheit", geraet: sp.geraet || "", isRange: !named };
+      }
+      return { bezirk: sp.bezirk, label: sp.label, geraet: sp.geraet || "", isRange: true };
     }
-    if (n.slice(0, 5) === "06680") return { bezirk: "Landesverband", label: "Landesrettungsleitstelle", geraet: "", isRange: true };
-    if (prefix6 === "066735") return { bezirk: "Landesverband", label: "Landesverband allgemein", geraet: "Mobilfunkgerät", isRange: true };
-    if (prefix6 === "066835") return { bezirk: "Landesverband", label: "Landesverband allgemein", geraet: "Handfunkgerät", isRange: true };
-    if (prefix6 === "066736") return { bezirk: "Landesverband", label: "Katastrophenhilfsdienst", geraet: "Mobilfunkgerät", isRange: true };
-    if (prefix6 === "066836") return { bezirk: "Landesverband", label: "Katastrophenhilfsdienst", geraet: "Handfunkgerät", isRange: true };
-    if (prefix6 === "066739") return { bezirk: "Landesverband", label: "Technik", geraet: "Mobilfunkgerät", isRange: true };
-    if (prefix6 === "066839") return { bezirk: "Landesverband", label: "Technik", geraet: "Handfunkgerät", isRange: true };
     return null;
   }
 
@@ -3670,11 +3695,19 @@
     emAddIssiRow(null).querySelector(".em-issi-label").focus();
   });
 
+  var emIssiBuilderToggle = document.getElementById("emIssiBuilderToggle");
   var emIssiBuilderPanel = document.getElementById("emIssiBuilderPanel");
   var emIssiBuilderType = document.getElementById("emIssiBuilderType");
   var emIssiBuilderResult = document.getElementById("emIssiBuilderResult");
   var emIssiBuilderInsertBtn = document.getElementById("emIssiBuilderInsertBtn");
   var emIssiBuilderLast = null;
+
+  function populateIssiBuilderTypes() {
+    var types = (state.issiSchema && state.issiSchema.unitTypes) || [];
+    emIssiBuilderType.innerHTML = types.map(function (t) {
+      return '<option value="' + escHtml(t.key) + '">' + escHtml(t.label) + (t.mobilRange || t.handRange ? " (ggf. nur Bereich)" : "") + "</option>";
+    }).join("");
+  }
 
   function updateIssiBuilder() {
     var bezirk = emBezirkSelect.value;
@@ -3725,7 +3758,8 @@
     emKurzwahlIdInput.value = em ? em.kurzwahlId || "" : "";
     document.getElementById("emFieldNote").value = em ? em.note || "" : "";
     emIssiBuilderPanel.hidden = true;
-    emIssiBuilderType.value = "fixstation";
+    emIssiBuilderToggle.hidden = !state.issiSchema;
+    populateIssiBuilderTypes();
 
     var phones = (em && em.phones) || [];
     emPhoneFieldsEl.innerHTML = "";
@@ -4340,6 +4374,10 @@
     document.getElementById("setDienstplanValue").textContent = dpIsConfigured() ? "Verbunden" : "Aus";
     document.getElementById("setEinsatzmittelValue").textContent = state.einsatzmittel.length || "";
     document.getElementById("emClearBtn").hidden = !state.einsatzmittel.length;
+    document.getElementById("emIssiSchemaStatus").textContent = state.issiSchema
+      ? "Geladen: " + state.issiSchema.districts.length + " Bezirke, " + state.issiSchema.unitTypes.length + " Einheitentypen."
+      : "Kein ISSI-Schema geladen – der ISSI-Baukasten im Einsatzmittel-Formular bleibt bis zum Import ausgeblendet.";
+    document.getElementById("emIssiSchemaClearBtn").hidden = !state.issiSchema;
   }
 
   function renderDpSettings() {
@@ -4570,13 +4608,28 @@
       return;
     }
     file.text().then(function (text) {
-      var incoming = parseEinsatzmittelImport(text);
-      var merged = mergeEinsatzmittel(state.einsatzmittel, incoming);
-      state.einsatzmittel = merged.list;
-      saveEinsatzmittel();
+      var data;
+      try { data = JSON.parse(text); } catch (e) { throw new Error("Die Datei ist kein gültiges JSON."); }
+      var hasEm = data && Array.isArray(data.einsatzmittel);
+      var schema = parseIssiSchema(data);
+      if (!hasEm && !schema) throw new Error("Im JSON fehlt sowohl \"einsatzmittel\" als auch \"issiSchema\".");
+
+      var msgParts = [];
+      if (hasEm) {
+        var incoming = parseEinsatzmittelImport(text);
+        var merged = mergeEinsatzmittel(state.einsatzmittel, incoming);
+        state.einsatzmittel = merged.list;
+        saveEinsatzmittel();
+        msgParts.push(merged.added + " neu, " + (incoming.length - merged.added) + " aktualisiert.");
+      }
+      if (schema) {
+        state.issiSchema = schema;
+        saveIssiSchema();
+        msgParts.push("ISSI-Schema geladen (" + schema.districts.length + " Bezirke, " + schema.unitTypes.length + " Einheitentypen).");
+      }
       renderEinsatzmittelList();
       renderSettingsRoot();
-      showToast(merged.added + " neu, " + (incoming.length - merged.added) + " aktualisiert.");
+      showToast(msgParts.join(" "));
     }).catch(function (err) {
       showToast("Import fehlgeschlagen: " + (err && err.message ? err.message : "unbekannter Fehler"));
     });
@@ -4589,6 +4642,14 @@
     renderEinsatzmittelList();
     renderSettingsRoot();
     showToast("Einsatzmittel entfernt.");
+  });
+
+  document.getElementById("emIssiSchemaClearBtn").addEventListener("click", function () {
+    if (!confirm("ISSI-Schema entfernen? Der ISSI-Baukasten ist danach wieder ausgeblendet.")) return;
+    state.issiSchema = null;
+    saveIssiSchema();
+    renderSettingsRoot();
+    showToast("ISSI-Schema entfernt.");
   });
 
   document.getElementById("dpPortalSafari").addEventListener("change", function (e) {
@@ -4974,6 +5035,7 @@
 
   loadContacts();
   loadEinsatzmittel();
+  loadIssiSchema();
   updateThemeColor();
   renderThemeChoices();
 

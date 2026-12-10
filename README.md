@@ -75,33 +75,45 @@ Pro Einsatzmittel lassen sich eintragen:
 
 ### ISSI-Baukasten
 
-Ein großer Teil der ISSI-Nummern im Landesverband Steiermark ergibt sich direkt aus Bezirk + Einheitentyp (z. B. Fixstation, Kommandofahrzeug, Bezirksrettungskommandant, FGG 1–7b). Im ISSI-Bereich des Einsatzmittel-Formulars schlägt „ISSI-Baukasten“ für den oben gewählten Bezirk die passende(n) Nummer(n) vor – zum direkten Übernehmen. Für Bereiche mit mehreren möglichen Fahrzeugen (RTW/SEW, BKTW, BKTW-R, Handfunkgeräte) wird bewusst keine Einzelnummer erfunden, sondern nur der gültige Nummernbereich angezeigt; die konkrete, euch zugewiesene Nummer trägst du selbst ein.
+Ein großer Teil der ISSI-Nummern lässt sich direkt aus Bezirk + Einheitentyp ableiten (z. B. Fixstation, Kommandofahrzeug, Bezirksrettungskommandant, FGG 1–7b). Im ISSI-Bereich des Einsatzmittel-Formulars schlägt „ISSI-Baukasten“ für den oben gewählten Bezirk die passende(n) Nummer(n) vor – zum direkten Übernehmen. Für Bereiche mit mehreren möglichen Fahrzeugen (RTW/SEW, BKTW, BKTW-R, Handfunkgeräte) wird bewusst keine Einzelnummer erfunden, sondern nur der gültige Nummernbereich angezeigt; die konkrete, euch zugewiesene Nummer trägst du selbst ein. Umgekehrt erkennt die App beim Eintippen einer ISSI automatisch, welchem Bezirk und Einheitentyp die Nummer entspricht, und zeigt das als kleinen Hinweis direkt unter dem Feld an.
 
-Umgekehrt erkennt die App beim Eintippen einer ISSI automatisch, welchem Bezirk und Einheitentyp die Nummer entspricht, und zeigt das als kleinen Hinweis direkt unter dem Feld an.
+Wichtig: Die App selbst enthält dafür **keinerlei** Bezirks-, Präfix- oder Rufnummerndaten – das wäre ja genau die nichtöffentliche Information. Der Baukasten bleibt so lange ausgeblendet, bis du ein ISSI-Schema importierst (siehe unten); danach funktioniert er wie beschrieben, rein auf Basis der lokal importierten Daten.
 
 ### ISSI importieren
 
-ISSI-Zuordnungen sind meist nicht öffentliche, organisationsinterne Daten – sie gehören nicht ins öffentliche Git-Repository. Unter *Einstellungen → Einsatzmittel → JSON-Liste importieren* lässt sich daher eine selbst erstellte JSON-Datei einspielen, die ausschließlich lokal auf dem Gerät gespeichert wird:
+ISSI-Zuordnungen sind meist nicht öffentliche, organisationsinterne Daten – sie gehören nicht ins öffentliche Git-Repository, und auch der App-Quellcode selbst enthält keine davon. Unter *Einstellungen → Einsatzmittel → JSON-Liste importieren* lässt sich daher eine selbst erstellte JSON-Datei einspielen, die ausschließlich lokal auf dem Gerät gespeichert wird:
 
 ```json
 {
   "einsatzmittel": [
     {
-      "name": "RTW Hartberg 1",
-      "bezirk": "Hartberg",
-      "dienststelle": "RK Hartberg",
+      "name": "RTW Musterbezirk 1",
+      "bezirk": "Musterbezirk",
+      "dienststelle": "RK Musterbezirk",
       "kurzwahlId": "1823",
       "phones": [{ "label": "Diensthandy", "number": "+43664XXXXXXX" }],
       "issi": [
-        { "label": "Mobilfunkgerät", "number": "0660180X" },
-        { "label": "Handfunkgerät", "number": "0660280X" }
+        { "label": "Mobilfunkgerät", "number": "12345678" },
+        { "label": "Handfunkgerät", "number": "87654321" }
       ]
     }
-  ]
+  ],
+  "issiSchema": {
+    "districts": [{ "name": "Musterbezirk", "mobil": "PPPPPP", "hand": "PPPPPP" }],
+    "unitTypes": [
+      { "key": "fixstation", "label": "Fixstation Bezirk", "mobilExact": "NN" },
+      { "key": "rtwsew", "label": "RTW/SEW", "mobilRange": [11, 49], "handRange": [11, 49] }
+    ],
+    "special": [
+      { "prefix": "PPPPPP", "bezirk": "Landesverband", "geraet": "Handfunkgerät", "offsets": { "NN": "Meldesammelstelle" } }
+    ]
+  }
 }
 ```
 
-Nur `"name"` ist Pflicht – alle anderen Felder können auch leer sein oder ganz fehlen. Beim (erneuten) Import wird nach Name zusammengeführt: Vorhandenes mit gleichem Namen wird aktualisiert (Nummern nach Bezeichnung + Nummer zusammengeführt statt dupliziert), neue Namen werden angelegt. Mehrfacher Import derselben Datei legt also nichts doppelt an.
+Nur `"name"` ist bei einem Einsatzmittel-Eintrag Pflicht – alle anderen Felder können auch leer sein oder ganz fehlen. Beim (erneuten) Import wird nach Name zusammengeführt: Vorhandenes mit gleichem Namen wird aktualisiert (Nummern nach Bezeichnung + Nummer zusammengeführt statt dupliziert), neue Namen werden angelegt. Mehrfacher Import derselben Datei legt also nichts doppelt an.
+
+Der Schlüssel `"issiSchema"` ist komplett optional und unabhängig von `"einsatzmittel"` – eine Datei kann nur Einsatzmittel, nur ein Schema, oder beides enthalten. `districts` listet Bezirk-Namen mit ihren ISSI-Präfixen, `unitTypes` die Einheitentypen (mit fixer Endung `*Exact` oder einem Bereich `*Range: [von, bis]`), `special` zusätzliche Zuordnungen außerhalb der Bezirks-Systematik (z. B. Landesverband-Funktionen), optional mit `offsets` für einzelne, exakt benannte Endungen. Ein erneuter Import ersetzt ein vorhandenes Schema vollständig; unter *Einstellungen → Einsatzmittel* lässt es sich auch separat wieder entfernen, ohne die Einsatzmittel-Liste anzutasten.
 
 ## 5. Optional: Dienstplan verbinden
 
