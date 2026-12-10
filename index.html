@@ -1729,6 +1729,7 @@
   <p class="group-footer" style="margin:0 16px 10px">ISSI-Rufnummern des BOS-Digitalfunks sind nicht öffentlich – als JSON-Datei importieren, die nur auf diesem Gerät gespeichert wird (Format siehe README). Vorhandene Einsatzmittel mit gleichem Namen werden aktualisiert, neue angelegt. Dieselbe Datei kann zusätzlich ein "issiSchema" für den ISSI-Baukasten enthalten.</p>
   <div class="group">
     <button id="emImportBtn" class="row action" type="button"><span class="row-text">JSON-Liste importieren</span></button>
+    <button id="emExportBtn" class="row action" type="button" hidden><span class="row-text">Als JSON exportieren</span></button>
     <button id="emClearBtn" class="row destructive" type="button" hidden><span class="row-text">Alle entfernen</span></button>
   </div>
   <div class="group-header">ISSI-Baukasten</div>
@@ -3841,16 +3842,26 @@
 
   // ---------- Export / Reset ----------
 
-  document.getElementById("exportBtn").addEventListener("click", function () {
-    var blob = new Blob([JSON.stringify(state.contacts, null, 2)], { type: "application/json" });
+  function downloadJson(data, filename) {
+    var blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
     var url = URL.createObjectURL(blob);
     var a = document.createElement("a");
     a.href = url;
-    a.download = "telefonbuch-export.json";
+    a.download = filename;
     document.body.appendChild(a);
     a.click();
     a.remove();
     setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+  }
+
+  document.getElementById("exportBtn").addEventListener("click", function () {
+    downloadJson(state.contacts, "telefonbuch-export.json");
+  });
+
+  document.getElementById("emExportBtn").addEventListener("click", function () {
+    var payload = { einsatzmittel: state.einsatzmittel };
+    if (state.issiSchema) payload.issiSchema = state.issiSchema;
+    downloadJson(payload, "einsatzmittel-export.json");
   });
 
   document.getElementById("resetBtn").addEventListener("click", function () {
@@ -4377,6 +4388,7 @@
   function renderSettingsRoot() {
     document.getElementById("setDienstplanValue").textContent = dpIsConfigured() ? "Verbunden" : "Aus";
     document.getElementById("setEinsatzmittelValue").textContent = state.einsatzmittel.length || "";
+    document.getElementById("emExportBtn").hidden = !state.einsatzmittel.length;
     document.getElementById("emClearBtn").hidden = !state.einsatzmittel.length;
     document.getElementById("emIssiSchemaStatus").textContent = state.issiSchema
       ? "Geladen: " + state.issiSchema.districts.length + " Bezirke, " + state.issiSchema.unitTypes.length + " Einheitentypen."

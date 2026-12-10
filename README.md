@@ -79,6 +79,10 @@ Ein großer Teil der ISSI-Nummern lässt sich direkt aus Bezirk + Einheitentyp a
 
 Wichtig: Die App selbst enthält dafür **keinerlei** Bezirks-, Präfix- oder Rufnummerndaten – das wäre ja genau die nichtöffentliche Information. Der Baukasten bleibt so lange ausgeblendet, bis du ein ISSI-Schema importierst (siehe unten); danach funktioniert er wie beschrieben, rein auf Basis der lokal importierten Daten.
 
+### Exportieren
+
+Unter *Einstellungen → Einsatzmittel → Als JSON exportieren* lässt sich der aktuelle Bestand (alle Einsatzmittel inkl. ISSI, sowie ein geladenes ISSI-Schema) jederzeit wieder als Datei sichern oder auf ein anderes Gerät übertragen – im selben Format, das auch der Import erwartet (siehe unten), also direkt wieder importierbar.
+
 ### ISSI importieren
 
 ISSI-Zuordnungen sind meist nicht öffentliche, organisationsinterne Daten – sie gehören nicht ins öffentliche Git-Repository, und auch der App-Quellcode selbst enthält keine davon. Unter *Einstellungen → Einsatzmittel → JSON-Liste importieren* lässt sich daher eine selbst erstellte JSON-Datei einspielen, die ausschließlich lokal auf dem Gerät gespeichert wird:
