@@ -66,10 +66,18 @@ Fahrzeuge und andere Einsatzmittel (z. B. ein Kommandofahrzeug, eine Fixstation)
 
 Pro Einsatzmittel lassen sich eintragen:
 
-- **Name** (Funkrufname/Bezeichnung, z. B. „RTW Hartberg 1“) und optional eine **Dienststelle** zur Zuordnung.
+- **Name** (Funkrufname/Bezeichnung, z. B. „RTW Hartberg 1“).
+- **Bezirk:** feste Auswahl aus den 17 Rotkreuz-Bezirksstellen der Steiermark.
+- **Dienststelle:** Freitext; bereits verwendete Dienststellen werden gemerkt und beim Eintippen als Vorschlag angeboten (sortiert nach Häufigkeit).
+- **Kurzwahl-ID:** ein kurzer Code (z. B. „1823“). Diese ID in der Einsatzmittel-Suche eingetippt und mit Enter bestätigt öffnet bei eindeutigem Treffer direkt die Seite des Einsatzmittels – von dort aus einfach den gewohnten Anruf-Button antippen. Eine separate Basisnummer gibt es nicht mehr.
 - **Mehrere benannte Telefonnummern** (z. B. „Diensthandy“, „Fixstation“) – mit Anruf- und WhatsApp-Button wie bei Kontakten.
-- **Kurzwahl:** einmalig unter *Einstellungen → Kurzwahl* eine Basisnummer hinterlegen; beim Einsatzmittel dann nur noch den Funkrufnamen eintragen. Die App kombiniert beides live zu einer anrufbaren Nummer (Basisnummer + Funkrufname) und zeigt das Ergebnis schon beim Eintippen an.
 - **ISSI (Funk):** Rufnummern im BOS-Digitalfunk (TETRA), ebenfalls benannt (z. B. „Mobilfunkgerät“, „Handfunkgerät“). ISSI ist ein eigenes Funknetz, kein Telefonnetz – ein Anruf darüber läuft über das Funkgerät, nicht über dieses Telefon. In der App sind ISSI-Nummern daher reine Anzeige-/Merkwerte zum Antippen-und-Kopieren, kein Anruf-Link.
+
+### ISSI-Baukasten
+
+Ein großer Teil der ISSI-Nummern im Landesverband Steiermark ergibt sich direkt aus Bezirk + Einheitentyp (z. B. Fixstation, Kommandofahrzeug, Bezirksrettungskommandant, FGG 1–7b). Im ISSI-Bereich des Einsatzmittel-Formulars schlägt „ISSI-Baukasten“ für den oben gewählten Bezirk die passende(n) Nummer(n) vor – zum direkten Übernehmen. Für Bereiche mit mehreren möglichen Fahrzeugen (RTW/SEW, BKTW, BKTW-R, Handfunkgeräte) wird bewusst keine Einzelnummer erfunden, sondern nur der gültige Nummernbereich angezeigt; die konkrete, euch zugewiesene Nummer trägst du selbst ein.
+
+Umgekehrt erkennt die App beim Eintippen einer ISSI automatisch, welchem Bezirk und Einheitentyp die Nummer entspricht, und zeigt das als kleinen Hinweis direkt unter dem Feld an.
 
 ### ISSI importieren
 
@@ -80,7 +88,9 @@ ISSI-Zuordnungen sind meist nicht öffentliche, organisationsinterne Daten – s
   "einsatzmittel": [
     {
       "name": "RTW Hartberg 1",
-      "dienststelle": "Hartberg",
+      "bezirk": "Hartberg",
+      "dienststelle": "RK Hartberg",
+      "kurzwahlId": "1823",
       "phones": [{ "label": "Diensthandy", "number": "+43664XXXXXXX" }],
       "issi": [
         { "label": "Mobilfunkgerät", "number": "0660180X" },
@@ -91,7 +101,7 @@ ISSI-Zuordnungen sind meist nicht öffentliche, organisationsinterne Daten – s
 }
 ```
 
-Nur `"name"` ist Pflicht – `phones`/`issi` können auch leer sein oder ganz fehlen. Beim (erneuten) Import wird nach Name zusammengeführt: Vorhandenes mit gleichem Namen wird aktualisiert (Nummern nach Bezeichnung + Nummer zusammengeführt statt dupliziert), neue Namen werden angelegt. Mehrfacher Import derselben Datei legt also nichts doppelt an.
+Nur `"name"` ist Pflicht – alle anderen Felder können auch leer sein oder ganz fehlen. Beim (erneuten) Import wird nach Name zusammengeführt: Vorhandenes mit gleichem Namen wird aktualisiert (Nummern nach Bezeichnung + Nummer zusammengeführt statt dupliziert), neue Namen werden angelegt. Mehrfacher Import derselben Datei legt also nichts doppelt an.
 
 ## 5. Optional: Dienstplan verbinden
 

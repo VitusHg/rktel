@@ -432,7 +432,7 @@
     margin-bottom: 2px;
   }
 
-  .row-input, .row-form input:not([type=checkbox]), .row-form textarea {
+  .row-input, .row-form input:not([type=checkbox]), .row-form textarea, .row-form select {
     display: block;
     width: 100%;
     padding: 4px 0;
@@ -442,6 +442,20 @@
     color: var(--label);
     font-size: 1rem;
     -webkit-appearance: none;
+  }
+
+  .row-form select:invalid, .row-form select.placeholder-selected { color: var(--label3); }
+  .row-form:has(select)::after {
+    content: "";
+    position: absolute;
+    right: 16px;
+    top: 56%;
+    width: 6px;
+    height: 6px;
+    border-right: 1.5px solid var(--label3);
+    border-bottom: 1.5px solid var(--label3);
+    transform: translateY(-50%) rotate(45deg);
+    pointer-events: none;
   }
 
   .row-form textarea { resize: vertical; min-height: 64px; }
@@ -964,6 +978,8 @@
   .glass-btn.info-btn { width: 40px; height: 40px; border: .5px solid var(--glass-border); background: var(--glass); color: var(--blue); font-size: 1.2rem; }
   #phoneFields:not(:empty) + .row::before { content: ""; position: absolute; top: 0; right: 0; left: 16px; border-top: .5px solid var(--sep); }
   .phone-input-row + .phone-input-row::before { left: 50px; }
+  .em-issi-hint + .phone-input-row::before { content: ""; position: absolute; top: 0; right: 0; left: 50px; border-top: .5px solid var(--sep); }
+  .em-issi-hint { margin: -2px 16px 8px; font-size: .78rem; color: var(--label2); }
   .row a.row-text { color: inherit; }
 
   /* ---------- Klassisches Design (wie Einsatztagebuch) ---------- */
@@ -1414,14 +1430,13 @@
   <symbol id="i-info" viewBox="0 0 24 24"><circle class="ico-stroke" cx="12" cy="12" r="9" style="stroke-width:1.8"/><path class="ico-stroke" d="M12 11v6" style="stroke-width:2"/><circle cx="12" cy="7.6" r="1.25" fill="currentColor"/></symbol>
   <symbol id="i-import" viewBox="0 0 24 24"><path class="ico-stroke" d="M12 3v12m-4.5-4.5L12 15l4.5-4.5M5 20h14"/></symbol>
   <symbol id="i-building" viewBox="0 0 24 24"><path fill="currentColor" d="M4 21V6l8-4 8 4v15h-6v-5h-4v5zm4-11h2V8H8zm6 0h2V8h-2zm-6 4h2v-2H8zm6 0h2v-2h-2z"/></symbol>
-  <symbol id="i-keypad" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="6" cy="5" r="2"/><circle cx="12" cy="5" r="2"/><circle cx="18" cy="5" r="2"/><circle cx="6" cy="11" r="2"/><circle cx="12" cy="11" r="2"/><circle cx="18" cy="11" r="2"/><circle cx="6" cy="17" r="2"/><circle cx="12" cy="17" r="2"/><circle cx="18" cy="17" r="2"/><circle cx="12" cy="22" r="1.6"/></g></symbol>
   <symbol id="i-lock" viewBox="0 0 24 24"><path fill="currentColor" d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V7a3 3 0 0 0-6 0z"/></symbol>
   <symbol id="i-brush" viewBox="0 0 24 24"><path fill="currentColor" d="M12 3a9 9 0 0 0 0 18c1.1 0 1.8-.8 1.8-1.8 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8zM6.5 12a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path class="ico-stroke" d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
   <symbol id="i-share" viewBox="0 0 24 24"><path class="ico-stroke" d="M12 3v12M8 7l4-4 4 4M7 11H6a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></symbol>
   <symbol id="i-bubble" viewBox="0 0 24 24"><path class="ico-stroke" d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 4v-4h0A1.5 1.5 0 0 1 4 14.5z"/></symbol>
   <symbol id="i-safari" viewBox="0 0 24 24"><circle class="ico-stroke" cx="12" cy="12" r="9" style="stroke-width:1.8"/><path fill="currentColor" d="M15.5 8.5l-2 5-5 2 2-5z"/></symbol>
-  <symbol id="i-truck" viewBox="0 0 24 24"><path fill="currentColor" d="M3 6a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h.6a2.5 2.5 0 0 0 4.8 0H14V7a1 1 0 0 0-1-1zm13 4h1.59L20 12.41V15h-4zM6 15.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zM17.5 15a2.5 2.5 0 0 0-2.45 2h-.05v-6h2.1l3.4 3.4V15z"/></symbol>
+  <symbol id="i-truck" viewBox="0 0 24 24"><path fill="currentColor" d="M2 7h11l7 5v4H2z"/><circle fill="currentColor" cx="6.5" cy="17" r="2"/><circle fill="currentColor" cx="16.5" cy="17" r="2"/></symbol>
 </svg>
 
 <div id="app">
@@ -1524,12 +1539,6 @@
         <span class="sq-icon sq-indigo"><svg class="ico"><use href="#i-brush"/></svg></span>
         <span class="row-text row-title">Darstellung</span>
         <span class="row-value" id="setDarstellungValue"></span>
-        <svg class="ico row-chevron"><use href="#i-chev-r"/></svg>
-      </button>
-      <button class="row has-icon" type="button" data-push="pageKurzwahl">
-        <span class="sq-icon sq-orange"><svg class="ico"><use href="#i-keypad"/></svg></span>
-        <span class="row-text row-title">Kurzwahl</span>
-        <span class="row-value" id="setKurzwahlValue"></span>
         <svg class="ico row-chevron"><use href="#i-chev-r"/></svg>
       </button>
       <button class="row has-icon" type="button" data-push="pageEinsatzmittelImport">
@@ -1705,22 +1714,6 @@
   <p class="group-footer">Bedienung und Funktionen sind in allen Designs gleich.</p>
 </div>
 
-<!-- ===== Unterseite: Kurzwahl ===== -->
-<div class="page" id="pageKurzwahl" data-tab="einstellungen" hidden>
-  <header class="nav-bar inline">
-    <div class="nav-side"><button class="glass-btn icon-only" type="button" data-back aria-label="Zurück"><svg class="ico"><use href="#i-chev-l"/></svg></button></div>
-    <div class="nav-title">Kurzwahl</div>
-    <div class="nav-side right"></div>
-  </header>
-  <div class="group-header">Basisnummer Einsatzmittel</div>
-  <div class="group">
-    <div class="row-form">
-      <input id="quickDialBaseInput" type="tel" inputmode="tel" placeholder="z. B. +43664XXXXXXX" autocomplete="off" aria-label="Basisnummer Einsatzmittel">
-    </div>
-  </div>
-  <p class="group-footer">Wird mit dem Funkrufnamen kombiniert, den du beim Anlegen eines Einsatzmittels unter „Kurzwahl“ einträgst. Leer lassen zum Ausblenden.</p>
-</div>
-
 <!-- ===== Unterseite: Einsatzmittel ===== -->
 <div class="page" id="pageEinsatzmittelImport" data-tab="einstellungen" hidden>
   <header class="nav-bar inline">
@@ -1832,14 +1825,38 @@
 
     <div class="group" style="margin-top:8px">
       <div class="row-form"><label for="emFieldName">Name</label><input id="emFieldName" required autocomplete="off" placeholder="z. B. RTW Hartberg 1"></div>
-      <div class="row-form"><label for="emFieldDienststelle">Dienststelle</label><input id="emFieldDienststelle" autocomplete="off"></div>
+      <div class="row-form">
+        <label for="emFieldBezirk">Bezirk</label>
+        <select id="emFieldBezirk">
+          <option value="">– auswählen –</option>
+          <option>Bruck/Kapfenberg</option>
+          <option>Deutschlandsberg</option>
+          <option>Feldbach</option>
+          <option>Fürstenfeld</option>
+          <option>Graz-Stadt</option>
+          <option>Graz-Umgebung</option>
+          <option>Hartberg</option>
+          <option>Judenburg</option>
+          <option>Knittelfeld</option>
+          <option>Leibnitz</option>
+          <option>Leoben</option>
+          <option>Liezen</option>
+          <option>Murau</option>
+          <option>Mürzzuschlag</option>
+          <option>Radkersburg</option>
+          <option>Voitsberg</option>
+          <option>Weiz</option>
+        </select>
+      </div>
+      <div class="row-form"><label for="emFieldDienststelle">Dienststelle</label><input id="emFieldDienststelle" autocomplete="off" list="emDienststelleList"></div>
+      <datalist id="emDienststelleList"></datalist>
     </div>
 
     <div class="group-header">Kurzwahl</div>
     <div class="group">
-      <div class="row-form"><label for="emFieldKurzwahl">Funkrufname</label><input id="emFieldKurzwahl" type="text" inputmode="numeric" autocomplete="off" autocorrect="off" spellcheck="false"></div>
+      <div class="row-form"><label for="emFieldKurzwahlId">ID</label><input id="emFieldKurzwahlId" type="text" inputmode="numeric" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="z. B. 1823"></div>
     </div>
-    <p class="group-footer" id="emKurzwahlHint"></p>
+    <p class="group-footer">Eingabe dieser ID in der Einsatzmittel-Suche öffnet direkt dieses Einsatzmittel – praktisch für eine schnelle Kurzwahl.</p>
 
     <div class="group-header">Telefonnummern</div>
     <div class="group" id="emPhoneGroup">
@@ -1851,8 +1868,34 @@
     <div class="group" id="emIssiGroup">
       <div id="emIssiFields"></div>
       <button type="button" id="emAddIssiBtn" class="row add-row"><span class="plus-dot">+</span><span class="row-text">ISSI hinzufügen</span></button>
+      <button type="button" id="emIssiBuilderToggle" class="row action"><span class="row-text">ISSI-Baukasten</span></button>
     </div>
-    <p class="group-footer">ISSI-Rufnummern des BOS-Digitalfunks sind nicht öffentlich – größere Listen unter Einstellungen → Einsatzmittel als JSON importieren statt hier einzeln einzutippen.</p>
+    <div class="group" id="emIssiBuilderPanel" hidden>
+      <div class="row-form">
+        <label for="emIssiBuilderType">Einheitentyp im gewählten Bezirk</label>
+        <select id="emIssiBuilderType">
+          <option value="fixstation">Fixstation Bezirk</option>
+          <option value="kdofzg">Kommandofahrzeug</option>
+          <option value="brk">Bezirksrettungskommandant</option>
+          <option value="fgg1">FGG 1</option>
+          <option value="fgg2">FGG 2</option>
+          <option value="fgg3">FGG 3</option>
+          <option value="fgg4">FGG 4</option>
+          <option value="fgg5">FGG 5</option>
+          <option value="fgg6">FGG 6</option>
+          <option value="fgg7">FGG 7a</option>
+          <option value="fgg8">FGG 7b</option>
+          <option value="rtwsew">RTW/SEW (nur Bereich)</option>
+          <option value="bktwr">BKTW-R (nur Bereich)</option>
+          <option value="bktw">BKTW (nur Bereich)</option>
+          <option value="handkdo">Handfunkgeräte Kommando (nur Bereich)</option>
+          <option value="handbezirk">Handfunkgeräte Bezirk (nur Bereich)</option>
+        </select>
+      </div>
+      <p class="group-footer" id="emIssiBuilderResult" style="margin:0 16px 10px"></p>
+      <button type="button" id="emIssiBuilderInsertBtn" class="row add-row" hidden><span class="plus-dot">+</span><span class="row-text">Vorschlag übernehmen</span></button>
+    </div>
+    <p class="group-footer">ISSI-Rufnummern des BOS-Digitalfunks sind nicht öffentlich – größere Listen unter Einstellungen → Einsatzmittel als JSON importieren statt hier einzeln einzutippen. Der Baukasten schlägt nur dokumentierte Einzelnummern vor; bei Bereichen (RTW/SEW, BKTW, BKTW-R, Handfunkgeräte) musst du die euch zugewiesene Nummer selbst eintragen.</p>
 
     <div class="group-header">Notiz</div>
     <div class="group">
@@ -2002,7 +2045,6 @@
   "use strict";
 
   var STORAGE_KEY = "telefonbuchV1";
-  var QUICKDIAL_BASE_KEY = "telefonbuchKurzwahlBasisV1";
   var EINSATZMITTEL_KEY = "rktelEinsatzmittelV1";
 
   var state = {
@@ -2010,7 +2052,6 @@
     search: "",
     activeTab: "kontakte",
     deptFilter: "",
-    quickDialBase: "",
     openContactId: null,
     einsatzmittel: [],
     emSearch: "",
@@ -2075,19 +2116,6 @@
     } catch (e) {
       showToast("Speichern fehlgeschlagen – Gerätespeicher voll oder privater Modus?");
     }
-  }
-
-
-  function loadQuickDialBase() {
-    try {
-      state.quickDialBase = localStorage.getItem(QUICKDIAL_BASE_KEY) || "";
-    } catch (e) {
-      state.quickDialBase = "";
-    }
-  }
-
-  function saveQuickDialBase() {
-    try { localStorage.setItem(QUICKDIAL_BASE_KEY, state.quickDialBase); } catch (e) { /* ignorieren */ }
   }
 
   function escHtml(str) {
@@ -2172,7 +2200,9 @@
       if (!name) return;
       result.push({
         name: name,
+        bezirk: typeof raw.bezirk === "string" ? raw.bezirk.trim().slice(0, 200) : "",
         dienststelle: typeof raw.dienststelle === "string" ? raw.dienststelle.trim().slice(0, 200) : "",
+        kurzwahlId: typeof raw.kurzwahlId === "string" ? raw.kurzwahlId.trim().slice(0, 40) : "",
         phones: cleanEntries(raw.phones),
         issi: cleanEntries(raw.issi)
       });
@@ -2195,17 +2225,19 @@
       return out;
     }
     var result = (existing || []).map(function (e) {
-      return { id: e.id, name: e.name, dienststelle: e.dienststelle, phones: (e.phones || []).slice(), issi: (e.issi || []).slice(), note: e.note || "" };
+      return { id: e.id, name: e.name, bezirk: e.bezirk || "", dienststelle: e.dienststelle, kurzwahlId: e.kurzwahlId || "", phones: (e.phones || []).slice(), issi: (e.issi || []).slice(), note: e.note || "" };
     });
     var added = 0;
     (incoming || []).forEach(function (e) {
       var found = result.filter(function (r) { return r.name.toLowerCase() === e.name.toLowerCase(); })[0];
       if (found) {
+        found.bezirk = e.bezirk || found.bezirk;
         found.dienststelle = e.dienststelle || found.dienststelle;
+        found.kurzwahlId = e.kurzwahlId || found.kurzwahlId;
         found.phones = mergeNamed(found.phones, e.phones);
         found.issi = mergeNamed(found.issi, e.issi);
       } else {
-        result.push({ id: uuid(), name: e.name, dienststelle: e.dienststelle, phones: e.phones, issi: e.issi, note: "" });
+        result.push({ id: uuid(), name: e.name, bezirk: e.bezirk, dienststelle: e.dienststelle, kurzwahlId: e.kurzwahlId, phones: e.phones, issi: e.issi, note: "" });
         added++;
       }
     });
@@ -2342,7 +2374,9 @@
 
   function einsatzmittelRowHtml(em) {
     var phone = (em.phones && em.phones[0] && em.phones[0].number) || "";
-    var sub = em.dienststelle || "";
+    var subParts = [em.bezirk, em.dienststelle].filter(Boolean);
+    if (em.kurzwahlId) subParts.push("ID " + em.kurzwahlId);
+    var sub = subParts.join(" · ");
     return (
       '<li class="row has-icon tappable" data-einsatzmittel="' + escHtml(em.id) + '">' +
       '<span class="sq-icon sq-blue"><svg class="ico"><use href="#i-truck"/></svg></span>' +
@@ -2358,11 +2392,14 @@
     var filtered = state.einsatzmittel.filter(function (em) {
       if (!term) return true;
       if (em.name.toLowerCase().indexOf(term) !== -1) return true;
+      if ((em.bezirk || "").toLowerCase().indexOf(term) !== -1) return true;
       if ((em.dienststelle || "").toLowerCase().indexOf(term) !== -1) return true;
+      if ((em.kurzwahlId || "").toLowerCase().indexOf(term) !== -1) return true;
       if ((em.phones || []).some(function (p) { return (p.number || "").toLowerCase().indexOf(term) !== -1 || (p.label || "").toLowerCase().indexOf(term) !== -1; })) return true;
       return false;
     });
     var sorted = filtered.slice().sort(function (a, b) { return a.name.localeCompare(b.name, "de"); });
+    state.emResults = sorted;
 
     var html;
     if (!sorted.length) {
@@ -2379,6 +2416,12 @@
   document.getElementById("emSearchInput").addEventListener("input", function (e) {
     state.emSearch = e.target.value;
     renderEinsatzmittelList();
+  });
+
+  document.getElementById("emSearchInput").addEventListener("keydown", function (e) {
+    if (e.key !== "Enter") return;
+    document.getElementById("emSearchInput").blur();
+    if (state.emSearch.trim() && state.emResults && state.emResults.length === 1) openEinsatzmittel(state.emResults[0].id);
   });
 
   document.getElementById("einsatzmittelListContainer").addEventListener("click", function (e) {
@@ -2760,12 +2803,14 @@
     document.getElementById("emNavTitle").textContent = em.name;
     var phones = em.phones || [];
     var issi = em.issi || [];
+    var chips = [em.bezirk, em.dienststelle].filter(Boolean);
+    if (em.kurzwahlId) chips.push("ID " + em.kurzwahlId);
 
     el.innerHTML =
       '<div class="contact-hero">' +
       '<span class="sq-icon sq-blue xl"><svg class="ico"><use href="#i-truck"/></svg></span>' +
       "<h2>" + escHtml(em.name) + "</h2>" +
-      (em.dienststelle ? '<div class="hero-chips"><span class="hero-chip">' + escHtml(em.dienststelle) + "</span></div>" : "") +
+      (chips.length ? '<div class="hero-chips">' + chips.map(function (n) { return '<span class="hero-chip">' + escHtml(n) + "</span>"; }).join("") + "</div>" : "") +
       "</div>" +
       (phones.length
         ? '<div class="group-header">Telefon</div><div class="group">' + phones.map(function (p) {
@@ -3184,13 +3229,6 @@
     if (av) openContact(av.dataset.contact);
   });
 
-  document.getElementById("quickDialBaseInput").addEventListener("change", function (e) {
-    state.quickDialBase = e.target.value.trim();
-    saveQuickDialBase();
-    renderSettingsRoot();
-    showToast("Gespeichert.");
-  });
-
   // ---------- Darstellung ----------
 
   var THEME_KEY = "rktelDarstellungV1";
@@ -3451,15 +3489,142 @@
     showToast(wasEditing ? "Gespeichert." : "Kontakt angelegt.");
   });
 
+  // ---------- ISSI-Baukasten ----------
+  // Abgeleitet aus "Digitalfunk BOS im Rettungsdienst", Abschnitt 5 (Rufnummernplan ISSI).
+  // Baut/erkennt nur mechanisch dokumentierte Einzelnummern - erfindet nie eine konkrete
+  // Fahrzeugzuordnung innerhalb eines Bereichs (RTW/SEW, BKTW, BKTW-R, Handfunkgeräte, NAW/NEF).
+
+  var ISSI_DISTRICTS = [
+    { name: "Bruck/Kapfenberg", mobil: "066511", hand: "066611" },
+    { name: "Deutschlandsberg", mobil: "066312", hand: "066412" },
+    { name: "Feldbach", mobil: "066314", hand: "066414" },
+    { name: "Fürstenfeld", mobil: "066315", hand: "066415" },
+    { name: "Graz-Stadt", mobil: "066716", hand: "066816" },
+    { name: "Graz-Umgebung", mobil: "066717", hand: "066817" },
+    { name: "Hartberg", mobil: "066018", hand: "066028" },
+    { name: "Judenburg", mobil: "066119", hand: "066219" },
+    { name: "Knittelfeld", mobil: "066521", hand: "066621" },
+    { name: "Leibnitz", mobil: "066322", hand: "066422" },
+    { name: "Leoben", mobil: "066523", hand: "066623" },
+    { name: "Liezen", mobil: "066124", hand: "066224" },
+    { name: "Murau", mobil: "066126", hand: "066226" },
+    { name: "Mürzzuschlag", mobil: "066527", hand: "066627" },
+    { name: "Radkersburg", mobil: "066328", hand: "066428" },
+    { name: "Voitsberg", mobil: "066729", hand: "066829" },
+    { name: "Weiz", mobil: "066730", hand: "066830" }
+  ];
+
+  var ISSI_FGG_LABELS = ["FGG 1", "FGG 2", "FGG 3", "FGG 4", "FGG 5", "FGG 6", "FGG 7a", "FGG 7b"];
+  var ISSI_FGG_OFFSETS = ["51", "52", "53", "54", "55", "56", "57", "58"];
+
+  var ISSI_UNIT_TYPES = [
+    { key: "fixstation", label: "Fixstation Bezirk", mobilExact: "00", handExact: null },
+    { key: "kdofzg", label: "Kommandofahrzeug", mobilExact: "01", handExact: "01" },
+    { key: "handkdo", label: "Handfunkgeräte Kommando", handRange: { from: 2, to: 9 } },
+    { key: "rtwsew", label: "RTW/SEW", mobilRange: { from: 11, to: 49 }, handRange: { from: 11, to: 49 } },
+    { key: "brk", label: "Bezirksrettungskommandant", mobilExact: "50", handExact: "50" }
+  ].concat(ISSI_FGG_LABELS.map(function (label, i) {
+    return { key: "fgg" + (i + 1), label: label, handExact: ISSI_FGG_OFFSETS[i] };
+  })).concat([
+    { key: "bktwr", label: "BKTW-R", mobilRange: { from: 60, to: 69 }, handRange: { from: 60, to: 69 } },
+    { key: "bktw", label: "BKTW", mobilRange: { from: 70, to: 79 }, handRange: { from: 70, to: 79 } },
+    { key: "handbezirk", label: "Handfunkgeräte Bezirk", handRange: { from: 80, to: 99 } }
+  ]);
+
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+
+  function issiFindDistrict(name) {
+    return ISSI_DISTRICTS.filter(function (d) { return d.name === name; })[0] || null;
+  }
+
+  // 7-stelliges Präfix für NAW/NEF: wird aus dem reguären 6-stelligen Präfix abgeleitet
+  // (Stelle 5 wird "3", der alte Rest rückt eine Stelle weiter) - mechanisch aus dem
+  // Funkplan nachvollzogen, nicht geraten; gilt auch für die Hartberg-Ausnahme.
+  function issiNawNefRoot(prefix6) {
+    return prefix6.slice(0, 4) + "3" + prefix6.slice(4, 6);
+  }
+
+  // Baut die exakte(n) ISSI für Bezirk + Einheitentyp, wenn eindeutig dokumentiert.
+  function issiBuild(bezirkName, typeKey) {
+    var d = issiFindDistrict(bezirkName);
+    var t = ISSI_UNIT_TYPES.filter(function (x) { return x.key === typeKey; })[0];
+    if (!d || !t) return null;
+    var out = { label: t.label, mobil: null, hand: null, rangeNote: "" };
+    if (t.mobilExact) out.mobil = d.mobil + t.mobilExact;
+    if (t.handExact) out.hand = d.hand + t.handExact;
+    var notes = [];
+    if (t.mobilRange) notes.push("Mobil " + (d.mobil + pad2(t.mobilRange.from)) + "–" + (d.mobil + pad2(t.mobilRange.to)));
+    if (t.handRange) notes.push("Hand " + (d.hand + pad2(t.handRange.from)) + "–" + (d.hand + pad2(t.handRange.to)));
+    out.rangeNote = notes.join(", ");
+    return out;
+  }
+
+  // Erkennt zu einer eingegebenen ISSI Bezirk + Einheitentyp. Reine Mustererkennung -
+  // auch Bereiche werden erkannt/benannt, aber nie als Einzelnummer vorgeschlagen.
+  function issiDecode(number) {
+    var n = String(number || "").replace(/\D/g, "");
+    if (n.length !== 8) return null;
+    var prefix6 = n.slice(0, 6), suffix2 = n.slice(6, 8), suffixNum = parseInt(suffix2, 10);
+
+    for (var i = 0; i < ISSI_DISTRICTS.length; i++) {
+      var d = ISSI_DISTRICTS[i];
+      var isMobil = prefix6 === d.mobil, isHand = prefix6 === d.hand;
+      if (isMobil || isHand) {
+        var geraet = isMobil ? "Mobilfunkgerät" : "Handfunkgerät";
+        for (var j = 0; j < ISSI_UNIT_TYPES.length; j++) {
+          var t = ISSI_UNIT_TYPES[j];
+          var exact = isMobil ? t.mobilExact : t.handExact;
+          if (exact && exact === suffix2) return { bezirk: d.name, label: t.label, geraet: geraet, isRange: false };
+          var range = isMobil ? t.mobilRange : t.handRange;
+          if (range && suffixNum >= range.from && suffixNum <= range.to) return { bezirk: d.name, label: t.label, geraet: geraet, isRange: true };
+        }
+        return { bezirk: d.name, label: "nicht näher zugeordnete Einheit", geraet: geraet, isRange: true };
+      }
+      if (n.slice(0, 7) === issiNawNefRoot(d.mobil)) return { bezirk: d.name, label: "NAW/NEF", geraet: "Mobilfunkgerät", isRange: true };
+      if (n.slice(0, 7) === issiNawNefRoot(d.hand)) return { bezirk: d.name, label: "NAW/NEF", geraet: "Handfunkgerät", isRange: true };
+    }
+
+    if (prefix6 === "066500") {
+      var lvNamed = { "00": "Meldesammelstelle", "01": "Präsident des Landesverbandes", "50": "Landesrettungskommandant", "60": "Landesrettungskommandant (Stellvertreter)" };
+      ISSI_FGG_OFFSETS.forEach(function (off, i) {
+        lvNamed[off] = ISSI_FGG_LABELS[i] + " Landesverband";
+        lvNamed[String(parseInt(off, 10) + 10)] = ISSI_FGG_LABELS[i] + " Landesverband (Stellvertreter)";
+      });
+      return { bezirk: "Landesverband", label: lvNamed[suffix2] || "Kommandofunktion Landesverband", geraet: "Handfunkgerät", isRange: !lvNamed[suffix2] };
+    }
+    if (n.slice(0, 5) === "06680") return { bezirk: "Landesverband", label: "Landesrettungsleitstelle", geraet: "", isRange: true };
+    if (prefix6 === "066735") return { bezirk: "Landesverband", label: "Landesverband allgemein", geraet: "Mobilfunkgerät", isRange: true };
+    if (prefix6 === "066835") return { bezirk: "Landesverband", label: "Landesverband allgemein", geraet: "Handfunkgerät", isRange: true };
+    if (prefix6 === "066736") return { bezirk: "Landesverband", label: "Katastrophenhilfsdienst", geraet: "Mobilfunkgerät", isRange: true };
+    if (prefix6 === "066836") return { bezirk: "Landesverband", label: "Katastrophenhilfsdienst", geraet: "Handfunkgerät", isRange: true };
+    if (prefix6 === "066739") return { bezirk: "Landesverband", label: "Technik", geraet: "Mobilfunkgerät", isRange: true };
+    if (prefix6 === "066839") return { bezirk: "Landesverband", label: "Technik", geraet: "Handfunkgerät", isRange: true };
+    return null;
+  }
+
   // ---------- Einsatzmittel-Dialog ----------
 
   var emDialogOverlay = document.getElementById("emDialogOverlay");
   var emForm = document.getElementById("emForm");
   var emPhoneFieldsEl = document.getElementById("emPhoneFields");
   var emIssiFieldsEl = document.getElementById("emIssiFields");
-  var emKurzwahlInput = document.getElementById("emFieldKurzwahl");
-  var emKurzwahlHintEl = document.getElementById("emKurzwahlHint");
+  var emBezirkSelect = document.getElementById("emFieldBezirk");
+  var emDienststelleInput = document.getElementById("emFieldDienststelle");
+  var emDienststelleListEl = document.getElementById("emDienststelleList");
+  var emKurzwahlIdInput = document.getElementById("emFieldKurzwahlId");
   var emEditingId = null;
+
+  function emDienststelleSuggestions() {
+    var counts = {};
+    var order = [];
+    state.einsatzmittel.forEach(function (e) {
+      var d = (e.dienststelle || "").trim();
+      if (!d) return;
+      if (!counts[d]) { counts[d] = 0; order.push(d); }
+      counts[d]++;
+    });
+    return order.sort(function (a, b) { return counts[b] - counts[a] || a.localeCompare(b, "de"); });
+  }
 
   function emAddPhoneRow(entry) {
     var row = document.createElement("div");
@@ -3480,8 +3645,21 @@
       '<button type="button" class="remove-phone-btn" aria-label="ISSI entfernen">−</button>' +
       '<input class="em-issi-label" type="text" placeholder="Bezeichnung (z. B. Mobilfunkgerät)" value="' + escHtml((entry && entry.label) || "") + '">' +
       '<input class="em-issi-number" type="text" inputmode="numeric" placeholder="ISSI" value="' + escHtml((entry && entry.number) || "") + '">';
-    row.querySelector(".remove-phone-btn").addEventListener("click", function () { row.remove(); });
+    var hint = document.createElement("p");
+    hint.className = "em-issi-hint";
+    hint.hidden = true;
+    row.querySelector(".remove-phone-btn").addEventListener("click", function () { row.remove(); hint.remove(); });
+    var numberInput = row.querySelector(".em-issi-number");
+    function updateHint() {
+      var d = issiDecode(numberInput.value);
+      if (!d) { hint.hidden = true; hint.textContent = ""; return; }
+      hint.hidden = false;
+      hint.textContent = "→ " + d.label + (d.bezirk ? ", " + d.bezirk : "") + (d.geraet ? " (" + d.geraet + ")" : "") + (d.isRange ? " – Bereich, keine Einzelzuordnung" : "");
+    }
+    numberInput.addEventListener("input", updateHint);
+    updateHint();
     emIssiFieldsEl.appendChild(row);
+    emIssiFieldsEl.appendChild(hint);
     return row;
   }
 
@@ -3492,33 +3670,66 @@
     emAddIssiRow(null).querySelector(".em-issi-label").focus();
   });
 
-  function updateEmKurzwahlHint() {
-    var suffix = emKurzwahlInput.value.trim();
-    if (!state.quickDialBase) {
-      emKurzwahlHintEl.textContent = "Basisnummer unter Einstellungen → Kurzwahl festlegen, dann hier nur den Funkrufnamen eintragen.";
-    } else if (suffix) {
-      emKurzwahlHintEl.textContent = "Ergibt: " + state.quickDialBase + suffix;
+  var emIssiBuilderPanel = document.getElementById("emIssiBuilderPanel");
+  var emIssiBuilderType = document.getElementById("emIssiBuilderType");
+  var emIssiBuilderResult = document.getElementById("emIssiBuilderResult");
+  var emIssiBuilderInsertBtn = document.getElementById("emIssiBuilderInsertBtn");
+  var emIssiBuilderLast = null;
+
+  function updateIssiBuilder() {
+    var bezirk = emBezirkSelect.value;
+    if (!bezirk) {
+      emIssiBuilderResult.textContent = "Bitte zuerst oben einen Bezirk wählen.";
+      emIssiBuilderInsertBtn.hidden = true;
+      emIssiBuilderLast = null;
+      return;
+    }
+    var built = issiBuild(bezirk, emIssiBuilderType.value);
+    emIssiBuilderLast = built;
+    if (!built) { emIssiBuilderResult.textContent = ""; emIssiBuilderInsertBtn.hidden = true; return; }
+    var parts = [];
+    if (built.mobil) parts.push("Mobilfunkgerät " + built.mobil);
+    if (built.hand) parts.push("Handfunkgerät " + built.hand);
+    if (parts.length) {
+      emIssiBuilderResult.textContent = "Vorschlag für " + built.label + " in " + bezirk + ": " + parts.join(", ") + ".";
+      emIssiBuilderInsertBtn.hidden = false;
     } else {
-      emKurzwahlHintEl.textContent = "Basisnummer: " + state.quickDialBase;
+      emIssiBuilderResult.textContent = "Für " + built.label + " in " + bezirk + " gibt es keine dokumentierte Einzelnummer, nur einen Bereich (" + built.rangeNote + "). Bitte die euch zugewiesene Nummer selbst eintragen.";
+      emIssiBuilderInsertBtn.hidden = true;
     }
   }
-  emKurzwahlInput.addEventListener("input", updateEmKurzwahlHint);
+
+  document.getElementById("emIssiBuilderToggle").addEventListener("click", function () {
+    emIssiBuilderPanel.hidden = !emIssiBuilderPanel.hidden;
+    if (!emIssiBuilderPanel.hidden) updateIssiBuilder();
+  });
+  emIssiBuilderType.addEventListener("change", updateIssiBuilder);
+  emBezirkSelect.addEventListener("change", function () { if (!emIssiBuilderPanel.hidden) updateIssiBuilder(); });
+
+  emIssiBuilderInsertBtn.addEventListener("click", function () {
+    if (!emIssiBuilderLast) return;
+    if (emIssiBuilderLast.mobil) emAddIssiRow({ label: "Mobilfunkgerät", number: emIssiBuilderLast.mobil });
+    if (emIssiBuilderLast.hand) emAddIssiRow({ label: "Handfunkgerät", number: emIssiBuilderLast.hand });
+    showToast("Eingefügt.");
+  });
 
   function openEinsatzmittelDialog(em) {
     emEditingId = em ? em.id : null;
     document.getElementById("emSheetTitle").textContent = em ? "Bearbeiten" : "Neues Einsatzmittel";
     document.getElementById("emFieldName").value = em ? em.name : "";
-    document.getElementById("emFieldDienststelle").value = em ? em.dienststelle || "" : "";
+    emBezirkSelect.value = em ? em.bezirk || "" : "";
+    emDienststelleInput.value = em ? em.dienststelle || "" : "";
+    emDienststelleListEl.innerHTML = emDienststelleSuggestions().map(function (d) {
+      return '<option value="' + escHtml(d) + '">';
+    }).join("");
+    emKurzwahlIdInput.value = em ? em.kurzwahlId || "" : "";
     document.getElementById("emFieldNote").value = em ? em.note || "" : "";
+    emIssiBuilderPanel.hidden = true;
+    emIssiBuilderType.value = "fixstation";
 
     var phones = (em && em.phones) || [];
-    var kurzwahlEntry = phones.filter(function (p) { return p.kurzwahlSuffix; })[0];
-    var otherPhones = phones.filter(function (p) { return !p.kurzwahlSuffix; });
-    emKurzwahlInput.value = kurzwahlEntry ? kurzwahlEntry.kurzwahlSuffix : "";
-    updateEmKurzwahlHint();
-
     emPhoneFieldsEl.innerHTML = "";
-    otherPhones.forEach(function (p) { emAddPhoneRow(p); });
+    phones.forEach(function (p) { emAddPhoneRow(p); });
 
     emIssiFieldsEl.innerHTML = "";
     ((em && em.issi) || []).forEach(function (i) { emAddIssiRow(i); });
@@ -3549,7 +3760,9 @@
       showToast("Bitte einen Namen eingeben.");
       return;
     }
-    var dienststelle = document.getElementById("emFieldDienststelle").value.trim();
+    var bezirk = emBezirkSelect.value.trim();
+    var dienststelle = emDienststelleInput.value.trim();
+    var kurzwahlId = emKurzwahlIdInput.value.trim();
     var note = document.getElementById("emFieldNote").value.trim();
 
     var phones = Array.prototype.map.call(emPhoneFieldsEl.querySelectorAll(".phone-input-row"), function (row) {
@@ -3557,11 +3770,6 @@
       var number = row.querySelector(".em-phone-number").value.trim();
       return number ? { label: label, number: number } : null;
     }).filter(Boolean);
-
-    var kwSuffix = emKurzwahlInput.value.trim();
-    if (kwSuffix && state.quickDialBase) {
-      phones.unshift({ label: "Kurzwahl", number: state.quickDialBase + kwSuffix, kurzwahlSuffix: kwSuffix });
-    }
 
     var issi = Array.prototype.map.call(emIssiFieldsEl.querySelectorAll(".phone-input-row"), function (row) {
       var label = row.querySelector(".em-issi-label").value.trim();
@@ -3573,13 +3781,15 @@
       var existing = findEinsatzmittel(emEditingId);
       if (existing) {
         existing.name = name;
+        existing.bezirk = bezirk;
         existing.dienststelle = dienststelle;
+        existing.kurzwahlId = kurzwahlId;
         existing.note = note;
         existing.phones = phones;
         existing.issi = issi;
       }
     } else {
-      state.einsatzmittel.push({ id: uuid(), name: name, dienststelle: dienststelle, phones: phones, issi: issi, note: note });
+      state.einsatzmittel.push({ id: uuid(), name: name, bezirk: bezirk, dienststelle: dienststelle, kurzwahlId: kurzwahlId, phones: phones, issi: issi, note: note });
     }
 
     saveEinsatzmittel();
@@ -4128,7 +4338,6 @@
 
   function renderSettingsRoot() {
     document.getElementById("setDienstplanValue").textContent = dpIsConfigured() ? "Verbunden" : "Aus";
-    document.getElementById("setKurzwahlValue").textContent = state.quickDialBase || "Aus";
     document.getElementById("setEinsatzmittelValue").textContent = state.einsatzmittel.length || "";
     document.getElementById("emClearBtn").hidden = !state.einsatzmittel.length;
   }
@@ -4764,8 +4973,6 @@
   dpUrlInput.value = dp.config ? dp.config.url : "";
 
   loadContacts();
-  loadQuickDialBase();
-  document.getElementById("quickDialBaseInput").value = state.quickDialBase;
   loadEinsatzmittel();
   updateThemeColor();
   renderThemeChoices();
