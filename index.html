@@ -1484,6 +1484,13 @@
       </div>
     </header>
     <h1 class="large-title">Einsatzmittel</h1>
+    <div class="group" id="emKurzwahlCard" hidden style="margin:0 16px 14px">
+      <div class="row-form phone-input-row">
+        <input id="emKurzwahlInput" type="text" inputmode="numeric" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Kurzwahl-ID eingeben" aria-label="Kurzwahl-ID">
+        <a id="emKurzwahlCallBtn" class="circle-btn call" href="#" aria-label="Anrufen" hidden><svg class="ico"><use href="#i-phone"/></svg></a>
+      </div>
+    </div>
+    <p class="group-footer" id="emKurzwahlHint" style="margin:-8px 16px 14px" hidden></p>
     <div class="search-wrap">
       <label class="search-field">
         <svg class="ico"><use href="#i-search"/></svg>
@@ -2452,6 +2459,7 @@
   }
 
   function renderEinsatzmittelList() {
+    document.getElementById("emKurzwahlCard").hidden = !state.einsatzmittel.some(function (e) { return e.kurzwahlId; });
     var term = state.emSearch.trim().toLowerCase();
     var filtered = state.einsatzmittel.filter(function (em) {
       if (!term) return true;
@@ -2487,6 +2495,46 @@
     document.getElementById("emSearchInput").blur();
     if (state.emSearch.trim() && state.emResults && state.emResults.length === 1) openEinsatzmittel(state.emResults[0].id);
   });
+
+  // ---------- Kurzwahl (Einsatzmittel-ID -> erste Rufnummer direkt anrufen) ----------
+
+  (function () {
+    var input = document.getElementById("emKurzwahlInput");
+    var callBtn = document.getElementById("emKurzwahlCallBtn");
+    var hintEl = document.getElementById("emKurzwahlHint");
+
+    function update() {
+      var id = input.value.trim();
+      if (!id) {
+        callBtn.hidden = true;
+        hintEl.hidden = true;
+        return;
+      }
+      var match = state.einsatzmittel.filter(function (e) { return (e.kurzwahlId || "").trim().toLowerCase() === id.toLowerCase(); })[0];
+      hintEl.hidden = false;
+      if (!match) {
+        callBtn.hidden = true;
+        hintEl.textContent = "Keine Übereinstimmung für „" + id + "“.";
+        return;
+      }
+      var phone = match.phones && match.phones[0] && match.phones[0].number;
+      if (!phone) {
+        callBtn.hidden = true;
+        hintEl.textContent = match.name + " hat keine hinterlegte Telefonnummer.";
+        return;
+      }
+      callBtn.hidden = false;
+      callBtn.href = telHref(phone);
+      callBtn.setAttribute("aria-label", "Anrufen: " + match.name);
+      hintEl.textContent = match.name + (match.dienststelle ? " · " + match.dienststelle : "");
+    }
+
+    input.addEventListener("input", update);
+    input.addEventListener("keydown", function (e) {
+      if (e.key !== "Enter") return;
+      if (!callBtn.hidden) { callBtn.click(); input.blur(); }
+    });
+  })();
 
   document.getElementById("einsatzmittelListContainer").addEventListener("click", function (e) {
     if (e.target.closest("a")) return; // Anrufen/WhatsApp direkt
@@ -3072,7 +3120,11 @@
     var btn = e.target.closest("button[data-tab]");
     if (!btn) return;
     var tab = btn.dataset.tab;
-    if (tab !== state.activeTab) { setActiveTab(tab); return; }
+    if (tab !== state.activeTab) {
+      setActiveTab(tab);
+      if (tab === "kontakte" && !currentStack().length) searchInputEl.focus();
+      return;
+    }
     // Erneutes Tippen auf den aktiven Tab: zurück zur Hauptansicht des Tabs
     if (tab === "kontakte" && (searchWasActive || searchIsActive() || state.deptFilter)) {
       // aktive Suche und Filter werden zurückgesetzt (wie bei iOS)
@@ -3081,10 +3133,12 @@
       renderList();
       if (currentStack().length) popToRoot();
       window.scrollTo({ top: 0, behavior: "smooth" });
+      searchInputEl.focus();
       return;
     }
-    if (currentStack().length) { popToRoot(); return; }
+    if (currentStack().length) { popToRoot(); if (tab === "kontakte") searchInputEl.focus(); return; }
     window.scrollTo({ top: 0, behavior: "smooth" });
+    if (tab === "kontakte") searchInputEl.focus();
   });
 
   document.addEventListener("click", function (e) {

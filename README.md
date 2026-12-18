@@ -69,7 +69,7 @@ Pro Einsatzmittel lassen sich eintragen:
 - **Name** (Funkrufname/Bezeichnung, z. B. „RTW Hartberg 1“).
 - **Bezirk:** feste Auswahl aus den 17 Rotkreuz-Bezirksstellen der Steiermark.
 - **Dienststelle:** Freitext; bereits verwendete Dienststellen werden gemerkt und beim Eintippen als Vorschlag angeboten (sortiert nach Häufigkeit).
-- **Kurzwahl-ID:** ein kurzer Code (z. B. „1823“). Diese ID in der Einsatzmittel-Suche eingetippt und mit Enter bestätigt öffnet bei eindeutigem Treffer direkt die Seite des Einsatzmittels – von dort aus einfach den gewohnten Anruf-Button antippen. Eine separate Basisnummer gibt es nicht mehr.
+- **Kurzwahl-ID:** ein kurzer Code (z. B. „1823“). Diese ID in der Einsatzmittel-Suche eingetippt und mit Enter bestätigt öffnet bei eindeutigem Treffer direkt die Seite des Einsatzmittels – von dort aus einfach den gewohnten Anruf-Button antippen. Zusätzlich gibt es oben im Einsatzmittel-Tab ein eigenes Kurzwahl-Feld (nur sichtbar, sobald mindestens ein Einsatzmittel eine ID hat): ID eintippen und mit Enter oder dem Anruf-Button bestätigen ruft direkt die erste hinterlegte Telefonnummer – ohne Umweg über die Detailseite. Eine separate Basisnummer gibt es nicht mehr.
 - **Mehrere benannte Telefonnummern** (z. B. „Diensthandy“, „Fixstation“) – mit Anruf- und WhatsApp-Button wie bei Kontakten.
 - **ISSI (Funk):** Rufnummern im BOS-Digitalfunk (TETRA), ebenfalls benannt (z. B. „Mobilfunkgerät“, „Handfunkgerät“). ISSI ist ein eigenes Funknetz, kein Telefonnetz – ein Anruf darüber läuft über das Funkgerät, nicht über dieses Telefon. In der App sind ISSI-Nummern daher reine Anzeige-/Merkwerte zum Antippen-und-Kopieren, kein Anruf-Link.
 

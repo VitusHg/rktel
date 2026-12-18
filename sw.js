@@ -1,4 +1,4 @@
-const CACHE_NAME = "rktel-cache-v13";
+const CACHE_NAME = "rktel-cache-v14";
 const ASSETS = [
   "./",
   "./index.html",
